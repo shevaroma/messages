@@ -38,7 +38,7 @@ const ChatLayout = ({ children }: { children: ReactNode }) => {
       void addOrUpdateUser(user);
       void updateChats(user);
     } else {
-      router.push("/sign-in");
+      router.replace("/sign-in");
     }
   }, [user, loading, router]);
   if (user == null || chats === undefined) return;
