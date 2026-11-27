@@ -61,9 +61,19 @@ const MessageList = ({
     const element = viewport.current;
     if (element === null) return;
     element.scrollTop = element.scrollHeight;
+    let previousScrollTop = element.scrollTop;
     const onScroll = () => {
-      isAtBottom.current =
-        element.scrollHeight - element.scrollTop <= element.clientHeight + 1;
+      if (
+        element.scrollHeight - element.scrollTop <=
+        element.clientHeight + 1
+      ) {
+        isAtBottom.current = true;
+      } else if (element.scrollTop < previousScrollTop) {
+        // Only scrolling up leaves the bottom, so the intermediate positions
+        // of a smooth scroll to the bottom keep following new messages.
+        isAtBottom.current = false;
+      }
+      previousScrollTop = element.scrollTop;
     };
     const resizeObserver = new ResizeObserver(() => {
       if (isAtBottom.current) element.scrollTop = element.scrollHeight;
