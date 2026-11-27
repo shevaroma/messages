@@ -14,14 +14,22 @@ const useChats = (user: User | null | undefined) => {
       : null,
   );
   if (user == null) return undefined;
-  return chats?.map((chat) => {
+  return chats?.flatMap((chat) => {
     const recipientIndex = chat.memberUIDs.findIndex((uid) => uid != user.uid);
-    return {
-      ...chat,
-      recipientDisplayName: chat.memberDisplayNames[recipientIndex],
-      recipientPhotoURL: chat.memberPhotoURLs[recipientIndex],
-      recipientEmail: chat.memberEmails[recipientIndex],
-    };
+    const recipientDisplayName = chat.memberDisplayNames[recipientIndex];
+    const recipientPhotoURL = chat.memberPhotoURLs[recipientIndex];
+    const recipientEmail = chat.memberEmails[recipientIndex];
+    // Skip malformed chats, e.g. with no other member, instead of crashing.
+    if (
+      recipientDisplayName === undefined ||
+      recipientPhotoURL === undefined ||
+      recipientEmail === undefined
+    ) {
+      return [];
+    }
+    return [
+      { ...chat, recipientDisplayName, recipientPhotoURL, recipientEmail },
+    ];
   });
 };
 

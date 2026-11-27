@@ -77,7 +77,9 @@ const useChatPageData = (chatID: string) => {
   if (
     chatError !== undefined ||
     messagesError !== undefined ||
-    (!chatLoading && chat === undefined)
+    (!chatLoading && chat === undefined) ||
+    // A malformed chat, e.g. with no other member, cannot be shown.
+    recipientIndex === -1
   ) {
     return { status: "not-found" } as const;
   }
