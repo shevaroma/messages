@@ -33,6 +33,17 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Security rules
+
+Firestore and Storage security rules live in `firestore.rules` and `storage.rules`. Deploy them with the
+[Firebase CLI](https://firebase.google.com/docs/cli):
+
+```bash
+firebase deploy --only firestore:rules,storage --project <project-id>
+```
+
+The Storage rules read chat membership from Firestore, so the first deploy asks to grant Storage access to Firestore.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

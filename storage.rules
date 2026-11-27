@@ -1,0 +1,16 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isChatMember(chatID) {
+      return request.auth != null &&
+        request.auth.uid in firestore.get(/databases/(default)/documents/chats/$(chatID)).data.memberUIDs;
+    }
+
+    match /files/{chatID}/{fileName} {
+      allow read: if isChatMember(chatID);
+      allow create: if isChatMember(chatID)
+        && request.resource.size < 25 * 1024 * 1024;
+    }
+  }
+}

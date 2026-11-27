@@ -1,0 +1,56 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isChatMember(chatID) {
+      return signedIn() &&
+        request.auth.uid in get(/databases/$(database)/documents/chats/$(chatID)).data.memberUIDs;
+    }
+
+    function changesOnly(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+
+    match /users/{userID} {
+      // Any signed-in user may look others up by email to start a chat.
+      allow read: if signedIn();
+      // Users may only write their own profile, with their verified email, so
+      // nobody can pose as someone else in the new chat search.
+      allow write: if signedIn()
+        && request.auth.uid == userID
+        && request.resource.data.keys().hasOnly(['displayName', 'email', 'photoURL'])
+        && request.resource.data.email == request.auth.token.email;
+    }
+
+    match /chats/{chatID} {
+      allow read: if signedIn() && request.auth.uid in resource.data.memberUIDs;
+      allow create: if signedIn()
+        && request.resource.data.memberUIDs is list
+        && request.resource.data.memberUIDs.size() == 2
+        && request.auth.uid in request.resource.data.memberUIDs;
+      // Members may change the theme and member profile fields, never membership.
+      allow update: if signedIn()
+        && request.auth.uid in resource.data.memberUIDs
+        && changesOnly(['theme', 'memberDisplayNames', 'memberEmails', 'memberPhotoURLs']);
+
+      match /messages/{messageID} {
+        allow read: if isChatMember(chatID);
+        allow create: if isChatMember(chatID)
+          && request.resource.data.sender == request.auth.uid
+          && request.resource.data.timestamp == request.time
+          && request.resource.data.read == false
+          && request.resource.data.edited == false
+          && !('reaction' in request.resource.data);
+        // The sender may edit the content; the recipient may mark it read and react.
+        allow update: if isChatMember(chatID) && (
+          (resource.data.sender == request.auth.uid && changesOnly(['content', 'edited']))
+          || (resource.data.sender != request.auth.uid && changesOnly(['read', 'reaction']))
+        );
+      }
+    }
+  }
+}
