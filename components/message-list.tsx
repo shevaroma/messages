@@ -130,7 +130,7 @@ const MessageList = ({
                 onForward(message);
               }}
               sent={sent}
-              theme={themes[theme]}
+              theme={themes[theme] ?? themes.neutral}
               onRead={() => {
                 onRead(message);
               }}
