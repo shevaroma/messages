@@ -30,7 +30,8 @@ const MessageForm = ({
 }) => {
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const sendingEnabled =
-    (message.trim().length > 0 || (file !== undefined && fileUploaded)) &&
+    (file === undefined || fileUploaded) &&
+    (message.trim().length > 0 || file !== undefined) &&
     (!isEditing || (isEditedMessageChanged && message.trim().length > 0));
   return (
     <>
