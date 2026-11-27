@@ -42,7 +42,6 @@ const MessageList = ({
   const lastMessageSent = lastMessage?.sender === user.uid;
   const previousLastMessageID = useRef(lastMessageID);
   const isAtBottom = useRef<boolean>(true);
-  const blockScrollListener = useRef<boolean>(false);
   useEffect(() => {
     if (viewport.current === null) return;
     // Follow new messages only if the user is at the bottom or sent it, so
@@ -63,17 +62,11 @@ const MessageList = ({
     if (element === null) return;
     element.scrollTop = element.scrollHeight;
     const onScroll = () => {
-      if (blockScrollListener.current) {
-        blockScrollListener.current = false;
-        return;
-      }
       isAtBottom.current =
         element.scrollHeight - element.scrollTop <= element.clientHeight + 1;
     };
     const resizeObserver = new ResizeObserver(() => {
-      if (!isAtBottom.current) return;
-      blockScrollListener.current = true;
-      element.scrollTop = element.scrollHeight;
+      if (isAtBottom.current) element.scrollTop = element.scrollHeight;
     });
     element.addEventListener("scroll", onScroll);
     resizeObserver.observe(element);
