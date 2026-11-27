@@ -36,7 +36,7 @@ const MessageForm = ({
   return (
     <>
       <div className="flex flex-col sticky bottom-0 bg-background p-4 border-t z-10">
-        {suggestions.length !== 0 && (
+        {suggestions.length !== 0 && !isEditing && (
           <div className="flex gap-2 mb-4 items-center">
             <Sparkles className="size-4 mr-2" />
             {suggestions.map((suggestion, index) => (
