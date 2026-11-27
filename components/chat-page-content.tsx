@@ -31,7 +31,7 @@ const ChatPageContent = ({ chatID }: { chatID: string }) => {
     open: false,
     message: null,
   });
-  const { file, setFile, fileDownloadURL } = useFile(chatID);
+  const { file, setFile, fileDownloadURL, markFileSent } = useFile(chatID);
   const suggestions = useSuggestions(
     data.status === "ready" ? data.messages : undefined,
     data.status === "ready" ? data.user : undefined,
@@ -124,7 +124,7 @@ const ChatPageContent = ({ chatID }: { chatID: string }) => {
                 fileDownloadURL,
               );
               setMessage("");
-              setFile(undefined);
+              markFileSent();
             }
             setEditedMessageID(null);
             setPreviousEditedMessageContent(null);
