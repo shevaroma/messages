@@ -78,7 +78,13 @@ const MessageForm = ({
               onMessageChange(event.target.value);
             }}
             onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey && sendingEnabled) {
+              if (
+                e.key === "Enter" &&
+                !e.shiftKey &&
+                // Enter also confirms IME composition, e.g. for Chinese or Japanese.
+                !e.nativeEvent.isComposing &&
+                sendingEnabled
+              ) {
                 e.preventDefault();
                 onSend();
               }
