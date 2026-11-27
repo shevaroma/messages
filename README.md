@@ -11,9 +11,27 @@ NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=
 NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=
 NEXT_PUBLIC_FIREBASE_PROJECT_ID=
 NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET_DOMAIN=
-# Server-only: never prefix it with NEXT_PUBLIC_, or it is sent to the browser
+
+# Server-only AI settings: never prefix them with NEXT_PUBLIC_, or they are sent to the browser.
+# The model for reply suggestions, as "provider:model-id" (default: openai:gpt-4o).
+AI_MODEL=
+# The API key of the provider in AI_MODEL.
 OPENAI_API_KEY=
 ```
+
+### Reply suggestions
+
+Suggestions use the [AI SDK](https://ai-sdk.dev), so the provider is set with `AI_MODEL` alone:
+
+| Provider | `AI_MODEL` example | API key variable |
+| --- | --- | --- |
+| OpenAI | `openai:gpt-4o` | `OPENAI_API_KEY` |
+| Anthropic | `anthropic:claude-haiku-5-5` | `ANTHROPIC_API_KEY` |
+| Google | `google:<model-id>` | `GOOGLE_GENERATIVE_AI_API_KEY` |
+| Any OpenAI-compatible API (Ollama, OpenRouter, Groq, …) | `custom:<model-id>` | `OPENAI_COMPATIBLE_API_KEY`, plus `OPENAI_COMPATIBLE_BASE_URL` |
+
+For example, with a local Ollama: `AI_MODEL=custom:llama3.2` and `OPENAI_COMPATIBLE_BASE_URL=http://localhost:11434/v1`.
+Other providers can be added in `lib/ai/model.ts`.
 
 Then run the development server:
 
