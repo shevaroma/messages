@@ -1,5 +1,6 @@
 import React, { ReactNode, useEffect, useRef } from "react";
 import useOnScreen from "@/hooks/use-on-screen";
+import usePageVisible from "@/hooks/use-page-visible";
 import { cn } from "@/lib/utils";
 import MessageActionsDropdown from "@/components/message-actions-dropdown";
 import { Check, CheckCheck, File, Forward } from "lucide-react";
@@ -27,9 +28,10 @@ const Bubble = ({
 }) => {
   const ref = useRef<HTMLDivElement>(null);
   const isOnScreen = useOnScreen(ref);
+  const isPageVisible = usePageVisible();
   useEffect(() => {
-    if (isOnScreen && !sent && !message.read) onRead();
-  }, [isOnScreen, sent, message.read, onRead]);
+    if (isOnScreen && isPageVisible && !sent && !message.read) onRead();
+  }, [isOnScreen, isPageVisible, sent, message.read, onRead]);
   const date = message.timestamp?.toDate() ?? new Date();
   const dateString = date.toLocaleString("en-US", {
     day: "numeric",
