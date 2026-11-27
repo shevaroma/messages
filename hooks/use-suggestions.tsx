@@ -10,7 +10,7 @@ const useSuggestions = (messages?: Message[], user?: User) => {
       ? messages[messages.length - 1]
       : null;
   useEffect(() => {
-    if (user?.uid === undefined || lastMessage?.sender === undefined) return;
+    if (user === undefined || lastMessage?.sender === undefined) return;
     // Ignore responses for a message that is no longer the last one.
     let cancelled = false;
     (async () => {
@@ -20,14 +20,14 @@ const useSuggestions = (messages?: Message[], user?: User) => {
       ) {
         setSuggestions([]);
       } else {
-        const result = await getSuggestions(lastMessage.content);
+        const result = await getSuggestions(user, lastMessage.content);
         if (!cancelled) setSuggestions(result);
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [user?.uid, lastMessage?.sender, lastMessage?.content]);
+  }, [user, lastMessage?.sender, lastMessage?.content]);
   return suggestions;
 };
 
