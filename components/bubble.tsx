@@ -29,8 +29,15 @@ const Bubble = ({
   const ref = useRef<HTMLDivElement>(null);
   const isOnScreen = useOnScreen(ref);
   const isPageVisible = usePageVisible();
+  // onRead changes on every render, so mark the message read only once
+  // instead of on every render until Firestore reflects it.
+  const markedRead = useRef(false);
   useEffect(() => {
-    if (isOnScreen && isPageVisible && !sent && !message.read) onRead();
+    if (markedRead.current) return;
+    if (isOnScreen && isPageVisible && !sent && !message.read) {
+      markedRead.current = true;
+      onRead();
+    }
   }, [isOnScreen, isPageVisible, sent, message.read, onRead]);
   const date = message.timestamp?.toDate() ?? new Date();
   const dateString = date.toLocaleString("en-US", {
