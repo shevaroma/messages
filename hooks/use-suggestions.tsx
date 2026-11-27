@@ -10,9 +10,9 @@ const useSuggestions = (messages?: Message[], user?: User) => {
       ? messages[messages.length - 1]
       : null;
   useEffect(() => {
-    if (user === undefined || lastMessage?.sender === undefined) return;
     // Hide suggestions for the previous message while new ones load.
     setSuggestions([]);
+    if (user === undefined || lastMessage?.sender === undefined) return;
     const content = lastMessage.content;
     if (lastMessage.sender === user.uid || content === undefined) return;
     // Ignore responses for a message that is no longer the last one.
