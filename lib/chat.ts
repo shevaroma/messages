@@ -1,9 +1,11 @@
 import {
-  addDoc,
   collection,
+  doc,
   FirestoreDataConverter,
+  getDoc,
   getDocs,
   query,
+  runTransaction,
   where,
   writeBatch,
 } from "@firebase/firestore";
@@ -60,6 +62,14 @@ const addChat = async (user: FirebaseUser, recipient: User) => {
     firebase.firestore,
     "chats",
   ).withConverter(chatConverter);
+  // The ID is derived from both members, so concurrent or repeated requests
+  // for the same pair end up in the same chat instead of duplicates.
+  const chatReference = doc(
+    chatCollectionReference,
+    [user.uid, recipient.id].sort().join("_"),
+  );
+  if ((await getDoc(chatReference)).exists()) return chatReference.id;
+  // Chats created before IDs were derived from the members have random IDs.
   const existingChats = await getDocs(
     query(
       chatCollectionReference,
@@ -70,16 +80,19 @@ const addChat = async (user: FirebaseUser, recipient: User) => {
     snapshot.data().memberUIDs.includes(recipient.id),
   );
   if (existingChat !== undefined) return existingChat.id;
-  const newChat = await addDoc(
-    chatCollectionReference,
-    chat(
-      [user.uid, recipient.id],
-      [user.displayName ?? "", recipient.displayName],
-      [user.photoURL ?? "", recipient.photoURL],
-      [user.email ?? "", recipient.email],
-    ),
-  );
-  return newChat.id;
+  await runTransaction(firebase.firestore, async (transaction) => {
+    if ((await transaction.get(chatReference)).exists()) return;
+    transaction.set(
+      chatReference,
+      chat(
+        [user.uid, recipient.id],
+        [user.displayName ?? "", recipient.displayName],
+        [user.photoURL ?? "", recipient.photoURL],
+        [user.email ?? "", recipient.email],
+      ),
+    );
+  });
+  return chatReference.id;
 };
 
 const updateChats = async (user: FirebaseUser) => {

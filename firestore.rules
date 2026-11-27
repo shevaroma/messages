@@ -27,7 +27,10 @@ service cloud.firestore {
     }
 
     match /chats/{chatID} {
-      allow read: if signedIn() && request.auth.uid in resource.data.memberUIDs;
+      // Reading a missing chat is allowed, so a chat can be looked up by the
+      // ID derived from its members before it is created.
+      allow read: if signedIn()
+        && (resource == null || request.auth.uid in resource.data.memberUIDs);
       allow create: if signedIn()
         && request.resource.data.memberUIDs is list
         && request.resource.data.memberUIDs.size() == 2
