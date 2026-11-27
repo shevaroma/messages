@@ -93,24 +93,36 @@ const updateChats = async (user: FirebaseUser) => {
       where("memberUIDs", "array-contains", user.uid),
     ),
   );
-  if (chats.empty) return;
+  const displayName = user.displayName ?? "";
+  const email = user.email ?? "";
+  const photoURL = user.photoURL ?? "";
   const batch = writeBatch(firebase.firestore);
+  let changed = false;
   chats.forEach((snapshot) => {
     const data = snapshot.data();
     const userIndex = data.memberUIDs.indexOf(user.uid);
+    // Only write chats whose copy of the user's profile is out of date.
+    if (
+      data.memberDisplayNames[userIndex] === displayName &&
+      data.memberEmails[userIndex] === email &&
+      data.memberPhotoURLs[userIndex] === photoURL
+    ) {
+      return;
+    }
     const memberDisplayNames = [...data.memberDisplayNames];
     const memberEmails = [...data.memberEmails];
     const memberPhotoURLs = [...data.memberPhotoURLs];
-    memberDisplayNames[userIndex] = user.displayName || "";
-    memberEmails[userIndex] = user.email ?? "";
-    memberPhotoURLs[userIndex] = user.photoURL ?? "";
+    memberDisplayNames[userIndex] = displayName;
+    memberEmails[userIndex] = email;
+    memberPhotoURLs[userIndex] = photoURL;
     batch.update(snapshot.ref, {
       memberDisplayNames: memberDisplayNames,
       memberEmails: memberEmails,
       memberPhotoURLs: memberPhotoURLs,
     });
+    changed = true;
   });
-  await batch.commit();
+  if (changed) await batch.commit();
 };
 
 export type { Chat };
