@@ -69,7 +69,7 @@ const ChatLayout = ({ children }: { children: ReactNode }) => {
                         asChild
                         isActive={pathName === `/${chat.id}`}
                       >
-                        <Link href={chat.id}>
+                        <Link href={`/${chat.id}`}>
                           <AvatarWithFallback
                             displayName={chat.recipientDisplayName}
                             photoURL={chat.recipientPhotoURL}
