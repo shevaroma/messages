@@ -1,20 +1,16 @@
-import { RefObject, useEffect, useMemo, useState } from "react";
+import { RefObject, useEffect, useState } from "react";
 
 export default function useOnScreen(ref: RefObject<HTMLElement | null>) {
   const [isIntersecting, setIntersecting] = useState(false);
 
-  const observer = useMemo(
-    () =>
-      new IntersectionObserver(([entry]) =>
-        setIntersecting(entry.isIntersecting),
-      ),
-    [],
-  );
-
   useEffect(() => {
-    if (ref.current !== null) observer.observe(ref.current);
+    if (ref.current === null) return;
+    const observer = new IntersectionObserver(([entry]) =>
+      setIntersecting(entry.isIntersecting),
+    );
+    observer.observe(ref.current);
     return () => observer.disconnect();
-  }, [ref, observer]);
+  }, [ref]);
 
   return isIntersecting;
 }
