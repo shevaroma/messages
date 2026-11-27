@@ -3,9 +3,9 @@ import {
   collection,
   deleteField,
   doc,
-  FieldValue,
   FirestoreDataConverter,
   serverTimestamp,
+  Timestamp,
   updateDoc,
 } from "@firebase/firestore";
 import { User } from "@firebase/auth";
@@ -15,7 +15,8 @@ type Message = {
   id: string;
   content: string | undefined;
   sender: string;
-  timestamp: FieldValue;
+  // null until the server timestamp of a pending write is resolved
+  timestamp: Timestamp | null;
   reaction: string | undefined;
   read: boolean;
   edited: boolean;
@@ -27,7 +28,6 @@ type Message = {
 const message = (
   content: string | undefined,
   sender: string,
-  timestamp: FieldValue,
   forwarded: boolean,
   fileName: string | undefined,
   fileDownloadURL: string | undefined,
@@ -35,7 +35,7 @@ const message = (
   id: "",
   content,
   sender,
-  timestamp,
+  timestamp: null,
   reaction: undefined,
   read: false,
   edited: false,
@@ -49,7 +49,7 @@ const messageConverter: FirestoreDataConverter<Message> = {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const data: Record<string, any> = {
       sender: message.sender,
-      timestamp: message.timestamp,
+      timestamp: message.timestamp ?? serverTimestamp(),
       read: message.read,
       edited: message.edited,
       forwarded: message.forwarded,
@@ -95,14 +95,7 @@ const addMessage = async (
   ).withConverter(messageConverter);
   await addDoc(
     messageCollectionReference,
-    message(
-      content,
-      sender.uid,
-      serverTimestamp(),
-      forwarded,
-      fileName,
-      fileDownloadURL,
-    ),
+    message(content, sender.uid, forwarded, fileName, fileDownloadURL),
   );
 };
 
