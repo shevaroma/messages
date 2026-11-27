@@ -19,18 +19,18 @@ const userConverter: FirestoreDataConverter<User> = {
     const data = snapshot.data(options);
     return {
       id: snapshot.id,
-      displayName: data.displayName,
-      email: data.email,
-      photoURL: data.photoURL,
+      displayName: data.displayName ?? "",
+      email: data.email ?? "",
+      photoURL: data.photoURL ?? "",
     };
   },
 };
 
 const addOrUpdateUser = async (user: FirebaseUser) => {
   await setDoc(doc(firebase.firestore, `users/${user.uid}`), {
-    displayName: user.displayName,
-    email: user.email || "",
-    photoURL: user.photoURL || "",
+    displayName: user.displayName ?? "",
+    email: user.email ?? "",
+    photoURL: user.photoURL ?? "",
   });
 };
 
