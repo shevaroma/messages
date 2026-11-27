@@ -9,6 +9,7 @@ const useFile = (chatID: string) => {
   useEffect(() => {
     setFileDownloadURL(undefined);
     if (file === undefined) return;
+    sent.current = false;
     // Ignore the result of an upload whose file was replaced or removed.
     let cancelled = false;
     let uploadedPath: string | undefined;
@@ -33,10 +34,10 @@ const useFile = (chatID: string) => {
       if (uploadedPath !== undefined && !sent.current) {
         void removeFile(uploadedPath);
       }
-      sent.current = false;
     };
   }, [file, chatID]);
   const markFileSent = () => {
+    if (file === undefined) return;
     sent.current = true;
     setFile(undefined);
   };
