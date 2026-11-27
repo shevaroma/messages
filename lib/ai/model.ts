@@ -18,7 +18,7 @@ const providers: Record<string, (modelID: string) => LanguageModel> = {
   // Any OpenAI-compatible API, such as Ollama, OpenRouter, Groq or Mistral.
   custom: (modelID) => {
     const baseURL = process.env.OPENAI_COMPATIBLE_BASE_URL;
-    if (baseURL === undefined) {
+    if (!baseURL) {
       throw new Error("OPENAI_COMPATIBLE_BASE_URL is required for custom:");
     }
     return createOpenAICompatible({
