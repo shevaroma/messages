@@ -61,6 +61,8 @@ const ChatPageContent = ({ chatID }: { chatID: string }) => {
         {data.messages.length > 0 ? (
           <MessageList
             messages={data.messages}
+            hasMoreMessages={data.hasMoreMessages}
+            onLoadMoreMessages={data.loadMoreMessages}
             user={data.user}
             onRead={(message) => {
               const messageDoc = doc(

@@ -1,15 +1,19 @@
 import { useAuthState } from "react-firebase-hooks/auth";
 import firebase from "@/lib/firebase";
-import { collection, doc, orderBy, query } from "@firebase/firestore";
+import { useState } from "react";
+import { collection, doc, limit, orderBy, query } from "@firebase/firestore";
 import {
   useCollectionData,
   useDocumentData,
 } from "react-firebase-hooks/firestore";
 import { chatConverter } from "@/lib/chat";
-import { messageConverter } from "@/lib/message";
+import { Message, messageConverter } from "@/lib/message";
+
+const MESSAGE_PAGE_SIZE = 50;
 
 const useChatPageData = (chatID: string) => {
   const [user] = useAuthState(firebase.auth);
+  const [messageLimit, setMessageLimit] = useState(MESSAGE_PAGE_SIZE);
   const chatCollectionReference = collection(
     firebase.firestore,
     "chats",
@@ -41,11 +45,26 @@ const useChatPageData = (chatID: string) => {
     chatID,
     "messages",
   ).withConverter(messageConverter);
-  const [messages, , messagesError] = useCollectionData(
+  // Load only the latest messages; older ones are loaded on request.
+  const [latestMessages, , messagesError] = useCollectionData(
     user != null
-      ? query(messageCollectionReference, orderBy("timestamp"))
+      ? query(
+          messageCollectionReference,
+          orderBy("timestamp", "desc"),
+          limit(messageLimit),
+        )
       : null,
   );
+  // Keep showing the previous messages while a larger page is loading.
+  const [messages, setMessages] = useState<Message[]>();
+  const [previousLatestMessages, setPreviousLatestMessages] =
+    useState(latestMessages);
+  if (latestMessages !== previousLatestMessages) {
+    setPreviousLatestMessages(latestMessages);
+    if (latestMessages !== undefined) {
+      setMessages([...latestMessages].reverse());
+    }
+  }
   if (user == null) return { status: "loading" } as const;
   // A chat the user is not a member of fails with a permission error.
   if (
@@ -70,6 +89,10 @@ const useChatPageData = (chatID: string) => {
     chat,
     chatReference,
     messages,
+    hasMoreMessages: messages.length >= messageLimit,
+    loadMoreMessages: () => {
+      setMessageLimit(messages.length + MESSAGE_PAGE_SIZE);
+    },
     messageCollectionReference,
     recipientDisplayName,
     recipientPhotoURL,

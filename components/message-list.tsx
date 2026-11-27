@@ -3,7 +3,8 @@ import { Message } from "@/lib/message";
 import { User } from "@firebase/auth";
 import Bubble from "@/components/bubble";
 import themes from "@/app/themes";
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
+import { Button } from "@/components/ui/button";
 
 const MessageList = ({
   messages,
@@ -13,6 +14,8 @@ const MessageList = ({
   onForward,
   onEdit,
   onReact,
+  hasMoreMessages,
+  onLoadMoreMessages,
 }: {
   messages: Message[];
   user: User;
@@ -21,8 +24,19 @@ const MessageList = ({
   onForward: (message: Message) => void;
   onEdit: (message: Message) => void;
   onReact: (message: Message, reaction?: string) => void;
+  hasMoreMessages: boolean;
+  onLoadMoreMessages: () => void;
 }) => {
   const viewport = useRef<HTMLDivElement>(null);
+  const firstMessageID = messages[0]?.id;
+  // Distance from the bottom, kept when older messages are added at the top.
+  const distanceFromBottom = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    const element = viewport.current;
+    if (element === null || distanceFromBottom.current === null) return;
+    element.scrollTop = element.scrollHeight - distanceFromBottom.current;
+    distanceFromBottom.current = null;
+  }, [firstMessageID]);
   const lastMessage = messages[messages.length - 1];
   const lastMessageID = lastMessage?.id;
   const lastMessageSent = lastMessage?.sender === user.uid;
@@ -71,6 +85,23 @@ const MessageList = ({
   return (
     <ScrollArea className="flex-grow" viewportRef={viewport}>
       <div className="flex flex-col gap-2 p-4">
+        {hasMoreMessages && (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="self-center text-muted-foreground"
+            onClick={() => {
+              const element = viewport.current;
+              if (element !== null) {
+                distanceFromBottom.current =
+                  element.scrollHeight - element.scrollTop;
+              }
+              onLoadMoreMessages();
+            }}
+          >
+            Load earlier messages
+          </Button>
+        )}
         {messages.map((message) => {
           const sent = message.sender === user.uid;
           return (
