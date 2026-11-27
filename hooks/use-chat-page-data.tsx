@@ -45,24 +45,31 @@ const useChatPageData = (chatID: string) => {
     chatID,
     "messages",
   ).withConverter(messageConverter);
-  // Load only the latest messages; older ones are loaded on request.
+  // Load only the latest messages; older ones are loaded on request. One extra
+  // message is fetched to tell whether there are older ones.
   const [latestMessages, , messagesError] = useCollectionData(
     user != null
       ? query(
           messageCollectionReference,
           orderBy("timestamp", "desc"),
-          limit(messageLimit),
+          limit(messageLimit + 1),
         )
       : null,
   );
   // Keep showing the previous messages while a larger page is loading.
-  const [messages, setMessages] = useState<Message[]>();
+  const [page, setPage] = useState<{
+    messages: Message[];
+    hasMoreMessages: boolean;
+  }>();
   const [previousLatestMessages, setPreviousLatestMessages] =
     useState(latestMessages);
   if (latestMessages !== previousLatestMessages) {
     setPreviousLatestMessages(latestMessages);
     if (latestMessages !== undefined) {
-      setMessages([...latestMessages].reverse());
+      setPage({
+        messages: latestMessages.slice(0, messageLimit).reverse(),
+        hasMoreMessages: latestMessages.length > messageLimit,
+      });
     }
   }
   if (user == null) return { status: "loading" } as const;
@@ -76,7 +83,7 @@ const useChatPageData = (chatID: string) => {
   }
   if (
     chat === undefined ||
-    messages === undefined ||
+    page === undefined ||
     recipientDisplayName == null ||
     recipientPhotoURL == null ||
     recipientEmail == null
@@ -88,10 +95,10 @@ const useChatPageData = (chatID: string) => {
     user,
     chat,
     chatReference,
-    messages,
-    hasMoreMessages: messages.length >= messageLimit,
+    messages: page.messages,
+    hasMoreMessages: page.hasMoreMessages,
     loadMoreMessages: () => {
-      setMessageLimit(messages.length + MESSAGE_PAGE_SIZE);
+      setMessageLimit(page.messages.length + MESSAGE_PAGE_SIZE);
     },
     messageCollectionReference,
     recipientDisplayName,
