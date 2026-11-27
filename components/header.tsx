@@ -18,7 +18,7 @@ const Header = ({
     )}
   >
     <SidebarTrigger className="-ml-[0.375rem]" />
-    {children !== undefined && <span className="text-sm">{children}</span>}
+    {children !== undefined && <div className="text-sm">{children}</div>}
     {trailingButtons !== undefined && (
       <div className="ml-auto">{trailingButtons}</div>
     )}
