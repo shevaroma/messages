@@ -17,6 +17,7 @@ import { addChat } from "@/lib/chat";
 import { User } from "@firebase/auth";
 import useDebounce from "@/hooks/use-debounce";
 import { cn } from "@/lib/utils";
+import { useRouter } from "next/navigation";
 
 const NewChatDialog = ({
   open,
@@ -27,6 +28,7 @@ const NewChatDialog = ({
   onOpenChange: (open: boolean) => void;
   user: User;
 }) => {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const debouncedEmail = useDebounce(email);
   const [recipients] = useCollectionData(
@@ -70,9 +72,10 @@ const NewChatDialog = ({
                 displayName={recipient.displayName}
                 email={recipient.email}
                 photoURL={recipient.photoURL}
-                onClick={() => {
-                  void addChat(user, recipient);
+                onClick={async () => {
                   onOpenChange(false);
+                  const chatID = await addChat(user, recipient);
+                  router.push(`/${chatID}`);
                 }}
               />
             ))}
