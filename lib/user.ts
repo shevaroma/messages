@@ -29,7 +29,8 @@ const userConverter: FirestoreDataConverter<User> = {
 const addOrUpdateUser = async (user: FirebaseUser) => {
   await setDoc(doc(firebase.firestore, `users/${user.uid}`), {
     displayName: user.displayName ?? "",
-    email: user.email ?? "",
+    // Stored in lowercase so the new chat search can match it case-insensitively.
+    email: user.email?.toLowerCase() ?? "",
     photoURL: user.photoURL ?? "",
   });
 };

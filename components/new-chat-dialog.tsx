@@ -30,20 +30,24 @@ const NewChatDialog = ({
 }) => {
   const router = useRouter();
   const [email, setEmail] = useState("");
-  const debouncedEmail = useDebounce(email);
+  const debouncedEmail = useDebounce(email).trim().toLowerCase();
   const [recipients] = useCollectionData(
-    debouncedEmail.trim() !== ""
+    debouncedEmail !== ""
       ? query(
           collection(firebase.firestore, "users").withConverter(userConverter),
           where("email", "==", debouncedEmail),
         )
       : null,
   );
+  const handleOpenChange = (open: boolean) => {
+    if (!open) setEmail("");
+    onOpenChange(open);
+  };
   const filteredRecipients = recipients?.filter(
     (recipient) => recipient.id !== user.uid,
   );
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="p-0 gap-0">
         <div
           className={cn(
@@ -73,7 +77,7 @@ const NewChatDialog = ({
                 email={recipient.email}
                 photoURL={recipient.photoURL}
                 onClick={async () => {
-                  onOpenChange(false);
+                  handleOpenChange(false);
                   const chatID = await addChat(user, recipient);
                   router.push(`/${chatID}`);
                 }}

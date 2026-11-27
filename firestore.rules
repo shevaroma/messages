@@ -23,7 +23,7 @@ service cloud.firestore {
       allow write: if signedIn()
         && request.auth.uid == userID
         && request.resource.data.keys().hasOnly(['displayName', 'email', 'photoURL'])
-        && request.resource.data.email == request.auth.token.email;
+        && request.resource.data.email == request.auth.token.email.lower();
     }
 
     match /chats/{chatID} {
