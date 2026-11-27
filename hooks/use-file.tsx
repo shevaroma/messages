@@ -7,9 +7,21 @@ const useFile = (chatID: string) => {
   useEffect(() => {
     setFileDownloadURL(undefined);
     if (file === undefined) return;
-    (async () => {
-      setFileDownloadURL(await addFile(file, chatID));
-    })();
+    // Ignore the result of an upload whose file was replaced or removed.
+    let cancelled = false;
+    addFile(file, chatID).then(
+      (url) => {
+        if (!cancelled) setFileDownloadURL(url);
+      },
+      (error) => {
+        if (cancelled) return;
+        console.error("File upload failed", error);
+        setFile(undefined);
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
   }, [file, chatID]);
   return { file, setFile, fileDownloadURL };
 };

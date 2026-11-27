@@ -126,6 +126,8 @@ const MessageForm = ({
         type="file"
         onChange={(event) => {
           if (event.target.files !== null) onFileChange(event.target.files[0]);
+          // Allow picking the same file again, e.g. after a failed upload.
+          event.target.value = "";
         }}
         className="hidden"
         ref={fileInputRef}
