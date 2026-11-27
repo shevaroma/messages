@@ -66,7 +66,9 @@ const addChat = async (user: FirebaseUser, recipient: User) => {
       where("memberUIDs", "array-contains", user.uid),
     ),
   );
-  const existingChat = existingChats.docs[0];
+  const existingChat = existingChats.docs.find((snapshot) =>
+    snapshot.data().memberUIDs.includes(recipient.id),
+  );
   if (existingChat !== undefined) return existingChat.id;
   const newChat = await addDoc(
     chatCollectionReference,
