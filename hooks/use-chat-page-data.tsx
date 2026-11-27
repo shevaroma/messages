@@ -15,7 +15,10 @@ const useChatPageData = (chatID: string) => {
     "chats",
   ).withConverter(chatConverter);
   const chatReference = doc(chatCollectionReference, chatID);
-  const [chat] = useDocumentData(chatReference);
+  // Wait for the signed-in user, otherwise the rules reject the queries.
+  const [chat, chatLoading, chatError] = useDocumentData(
+    user != null ? chatReference : null,
+  );
   const recipientIndex =
     chat !== undefined && user != null
       ? chat.memberUIDs.findIndex((uid) => uid != user.uid)
@@ -38,20 +41,31 @@ const useChatPageData = (chatID: string) => {
     chatID,
     "messages",
   ).withConverter(messageConverter);
-  const [messages] = useCollectionData(
-    query(messageCollectionReference, orderBy("timestamp")),
+  const [messages, , messagesError] = useCollectionData(
+    user != null
+      ? query(messageCollectionReference, orderBy("timestamp"))
+      : null,
   );
+  if (user == null) return { status: "loading" } as const;
+  // A chat the user is not a member of fails with a permission error.
+  if (
+    chatError !== undefined ||
+    messagesError !== undefined ||
+    (!chatLoading && chat === undefined)
+  ) {
+    return { status: "not-found" } as const;
+  }
   if (
     chat === undefined ||
-    user == null ||
     messages === undefined ||
     recipientDisplayName == null ||
     recipientPhotoURL == null ||
     recipientEmail == null
   ) {
-    return null;
+    return { status: "loading" } as const;
   }
   return {
+    status: "ready",
     user,
     chat,
     chatReference,
@@ -60,7 +74,7 @@ const useChatPageData = (chatID: string) => {
     recipientDisplayName,
     recipientPhotoURL,
     recipientEmail,
-  };
+  } as const;
 };
 
 export default useChatPageData;

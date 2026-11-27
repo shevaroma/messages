@@ -14,8 +14,9 @@ import {
 import ChatPageHeader from "@/components/chat-page-header";
 import useFile from "@/hooks/use-file";
 import useSuggestions from "@/hooks/use-suggestions";
-import { MessageSquare } from "lucide-react";
+import { MessageSquare, MessageSquareOff } from "lucide-react";
 import MessageList from "@/components/message-list";
+import Header from "@/components/header";
 
 const ChatPageContent = ({ chatID }: { chatID: string }) => {
   const data = useChatPageData(chatID);
@@ -31,8 +32,22 @@ const ChatPageContent = ({ chatID }: { chatID: string }) => {
     message: null,
   });
   const { file, setFile, fileDownloadURL } = useFile(chatID);
-  const suggestions = useSuggestions(data?.messages, data?.user);
-  if (data === null) return;
+  const suggestions = useSuggestions(
+    data.status === "ready" ? data.messages : undefined,
+    data.status === "ready" ? data.user : undefined,
+  );
+  if (data.status === "loading") return;
+  if (data.status === "not-found") {
+    return (
+      <div className="flex flex-col w-full">
+        <Header />
+        <div className="flex flex-grow flex-col gap-2 w-full items-center justify-center text-sm text-muted-foreground">
+          <MessageSquareOff />
+          Chat not found
+        </div>
+      </div>
+    );
+  }
   return (
     <>
       <div className="w-full flex flex-col h-screen">
