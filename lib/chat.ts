@@ -88,7 +88,8 @@ const addChat = async (user: FirebaseUser, recipient: User) => {
         [user.uid, recipient.id],
         [user.displayName ?? "", recipient.displayName],
         [user.photoURL ?? "", recipient.photoURL],
-        [user.email ?? "", recipient.email],
+        // Stored in lowercase like in the users collection.
+        [user.email?.toLowerCase() ?? "", recipient.email],
       ),
     );
   });
@@ -109,7 +110,7 @@ const updateChats = async (user: FirebaseUser) => {
     ),
   );
   const displayName = user.displayName ?? "";
-  const email = user.email ?? "";
+  const email = user.email?.toLowerCase() ?? "";
   const photoURL = user.photoURL ?? "";
   const updates = chats.docs.flatMap((snapshot) => {
     const data = snapshot.data();
