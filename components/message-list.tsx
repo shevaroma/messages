@@ -23,19 +23,27 @@ const MessageList = ({
   onReact: (message: Message, reaction?: string) => void;
 }) => {
   const viewport = useRef<HTMLDivElement>(null);
-  const previousMessageCount = useRef(messages.length);
+  const lastMessage = messages[messages.length - 1];
+  const lastMessageID = lastMessage?.id;
+  const lastMessageSent = lastMessage?.sender === user.uid;
+  const previousLastMessageID = useRef(lastMessageID);
   const isAtBottom = useRef<boolean>(true);
   const blockScrollListener = useRef<boolean>(false);
   useEffect(() => {
     if (viewport.current === null) return;
-    if (messages.length > previousMessageCount.current) {
+    // Follow new messages only if the user is at the bottom or sent it, so
+    // reading older messages is not interrupted.
+    if (
+      lastMessageID !== previousLastMessageID.current &&
+      (isAtBottom.current || lastMessageSent)
+    ) {
       viewport.current.scrollTo({
         top: viewport.current.scrollHeight,
         behavior: "smooth",
       });
     }
-    previousMessageCount.current = messages.length;
-  }, [messages.length]);
+    previousLastMessageID.current = lastMessageID;
+  }, [lastMessageID, lastMessageSent]);
   useEffect(() => {
     const element = viewport.current;
     if (element === null) return;
