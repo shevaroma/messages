@@ -28,8 +28,8 @@ const Bubble = ({
   const ref = useRef<HTMLDivElement>(null);
   const isOnScreen = useOnScreen(ref);
   useEffect(() => {
-    if (isOnScreen && !sent) onRead();
-  }, [isOnScreen, sent, onRead]);
+    if (isOnScreen && !sent && !message.read) onRead();
+  }, [isOnScreen, sent, message.read, onRead]);
   const date = message.timestamp?.toDate() ?? new Date();
   const dateString = date.toLocaleString("en-US", {
     day: "numeric",
