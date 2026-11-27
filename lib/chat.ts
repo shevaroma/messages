@@ -95,6 +95,8 @@ const addChat = async (user: FirebaseUser, recipient: User) => {
   return chatReference.id;
 };
 
+const BATCH_SIZE = 500;
+
 const updateChats = async (user: FirebaseUser) => {
   const chatCollectionReference = collection(
     firebase.firestore,
@@ -109,9 +111,7 @@ const updateChats = async (user: FirebaseUser) => {
   const displayName = user.displayName ?? "";
   const email = user.email ?? "";
   const photoURL = user.photoURL ?? "";
-  const batch = writeBatch(firebase.firestore);
-  let changed = false;
-  chats.forEach((snapshot) => {
+  const updates = chats.docs.flatMap((snapshot) => {
     const data = snapshot.data();
     const userIndex = data.memberUIDs.indexOf(user.uid);
     // Only write chats whose copy of the user's profile is out of date.
@@ -120,7 +120,7 @@ const updateChats = async (user: FirebaseUser) => {
       data.memberEmails[userIndex] === email &&
       data.memberPhotoURLs[userIndex] === photoURL
     ) {
-      return;
+      return [];
     }
     const memberDisplayNames = [...data.memberDisplayNames];
     const memberEmails = [...data.memberEmails];
@@ -128,14 +128,21 @@ const updateChats = async (user: FirebaseUser) => {
     memberDisplayNames[userIndex] = displayName;
     memberEmails[userIndex] = email;
     memberPhotoURLs[userIndex] = photoURL;
-    batch.update(snapshot.ref, {
-      memberDisplayNames: memberDisplayNames,
-      memberEmails: memberEmails,
-      memberPhotoURLs: memberPhotoURLs,
-    });
-    changed = true;
+    return [
+      {
+        reference: snapshot.ref,
+        data: { memberDisplayNames, memberEmails, memberPhotoURLs },
+      },
+    ];
   });
-  if (changed) await batch.commit();
+  // A batch holds at most 500 writes.
+  for (let start = 0; start < updates.length; start += BATCH_SIZE) {
+    const batch = writeBatch(firebase.firestore);
+    updates.slice(start, start + BATCH_SIZE).forEach(({ reference, data }) => {
+      batch.update(reference, data);
+    });
+    await batch.commit();
+  }
 };
 
 export type { Chat };
