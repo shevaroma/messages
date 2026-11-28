@@ -118,7 +118,7 @@ const ChatLayout = ({ children }: { children: ReactNode }) => {
                             photoURL={chat.recipientPhotoURL}
                             className="size-6"
                           />
-                          {chat.recipientDisplayName}
+                          <span>{chat.recipientDisplayName}</span>
                         </ChatLink>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
