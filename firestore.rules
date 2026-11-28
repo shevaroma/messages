@@ -22,6 +22,52 @@ service cloud.firestore {
         && url.matches('https://firebasestorage[.]googleapis[.]com/v0/b/[^/?#]+/o/files%2F[^/?#]+%2F[^/?#]+[?]alt=media&token=[^&#]+');
     }
 
+    function chatKeys() {
+      return ['memberUIDs', 'memberDisplayNames', 'memberEmails', 'memberPhotoURLs', 'theme'];
+    }
+
+    // Must match the themes in app/themes.ts.
+    function isTheme(theme) {
+      return theme in ['neutral', 'blue', 'green', 'rose', 'violet'];
+    }
+
+    // The user and one other member.
+    function isMemberPair(uids) {
+      return uids is list
+        && uids.size() == 2
+        && uids[0] is string
+        && uids[1] is string
+        && uids[0] != uids[1]
+        && request.auth.uid in uids;
+    }
+
+    // Indexes of the user and the other member in the member lists.
+    function userIndex(chat) {
+      return chat.memberUIDs[0] == request.auth.uid ? 0 : 1;
+    }
+
+    function recipientIndex(chat) {
+      return 1 - userIndex(chat);
+    }
+
+    // Profile lists with a string per member and the user's verified email.
+    function hasValidProfiles(chat) {
+      return chat.memberDisplayNames is list && chat.memberDisplayNames.size() == 2
+        && chat.memberEmails is list && chat.memberEmails.size() == 2
+        && chat.memberPhotoURLs is list && chat.memberPhotoURLs.size() == 2
+        && chat.memberDisplayNames[0] is string && chat.memberDisplayNames[1] is string
+        && chat.memberPhotoURLs[0] is string && chat.memberPhotoURLs[1] is string
+        && chat.memberEmails[recipientIndex(chat)] is string
+        && chat.memberEmails[userIndex(chat)] == request.auth.token.email.lower();
+    }
+
+    function hasRecipientProfile(chat) {
+      let recipient = get(/databases/$(database)/documents/users/$(chat.memberUIDs[recipientIndex(chat)])).data;
+      return chat.memberDisplayNames[recipientIndex(chat)] == recipient.displayName
+        && chat.memberEmails[recipientIndex(chat)] == recipient.email
+        && chat.memberPhotoURLs[recipientIndex(chat)] == recipient.photoURL;
+    }
+
     match /users/{userID} {
       // Any signed-in user may look others up by email to start a chat.
       allow read: if signedIn();
@@ -38,10 +84,18 @@ service cloud.firestore {
       // ID derived from its members before it is created.
       allow read: if signedIn()
         && (resource == null || request.auth.uid in resource.data.memberUIDs);
+      // A chat between the user and someone else, with the ID derived from both
+      // members, the recipient's profile as stored in their user document, the
+      // user's verified email and a known theme.
       allow create: if signedIn()
-        && request.resource.data.memberUIDs is list
-        && request.resource.data.memberUIDs.size() == 2
-        && request.auth.uid in request.resource.data.memberUIDs;
+        && request.resource.data.keys().hasOnly(chatKeys())
+        && request.resource.data.keys().hasAll(chatKeys())
+        && isMemberPair(request.resource.data.memberUIDs)
+        && (chatID == request.resource.data.memberUIDs[0] + '_' + request.resource.data.memberUIDs[1]
+          || chatID == request.resource.data.memberUIDs[1] + '_' + request.resource.data.memberUIDs[0])
+        && hasValidProfiles(request.resource.data)
+        && hasRecipientProfile(request.resource.data)
+        && isTheme(request.resource.data.theme);
       // Members may change the theme and member profile fields, never membership.
       allow update: if signedIn()
         && request.auth.uid in resource.data.memberUIDs

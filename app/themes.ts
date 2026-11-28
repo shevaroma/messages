@@ -3,6 +3,7 @@ type Theme = {
   sentBubbleClassName: string;
 };
 
+// Must match the themes allowed in firestore.rules.
 const themes: { [key: string]: Theme } = {
   neutral: {
     name: "Neutral",
