@@ -32,6 +32,11 @@ const ForwardDialog = ({
         </DialogDescription>
         <ScrollArea className="px-4 max-h-[min(calc(100vh_-_5.625rem),_24rem)]">
           <div className="h-4" />
+          {chats?.length === 0 && (
+            <p role="status" className="text-sm text-muted-foreground px-2">
+              No chats to forward to
+            </p>
+          )}
           {chats?.map((chat) => (
             <AvatarListItem
               key={chat.id}
