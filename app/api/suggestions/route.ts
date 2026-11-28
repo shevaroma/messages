@@ -8,6 +8,27 @@ const requestSchema = z.object({
 });
 
 const AUTH_TIMEOUT_MS = 5000;
+const RATE_LIMIT_REQUESTS = 20;
+const RATE_LIMIT_WINDOW_MS = 60 * 1000;
+
+// Recent request times per user. Kept in memory, so each server instance
+// limits separately; a shared store is needed to limit across instances.
+const recentRequests = new Map<string, number[]>();
+
+const isRateLimited = (uid: string) => {
+  const now = Date.now();
+  const times = (recentRequests.get(uid) ?? []).filter(
+    (time) => now - time < RATE_LIMIT_WINDOW_MS,
+  );
+  const limited = times.length >= RATE_LIMIT_REQUESTS;
+  if (!limited) times.push(now);
+  if (times.length > 0) {
+    recentRequests.set(uid, times);
+  } else {
+    recentRequests.delete(uid);
+  }
+  return limited;
+};
 
 // Verifies a Firebase ID token through the Firebase Auth REST API, so no
 // service account is needed on the server. Returns the user's UID, or null if
@@ -49,13 +70,16 @@ export const POST = async (request: Request) => {
   if (uid === null) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
+  if (isRateLimited(uid)) {
+    return Response.json({ error: "Too many requests" }, { status: 429 });
+  }
   const body = requestSchema.safeParse(await request.json().catch(() => null));
   if (!body.success) {
     return Response.json({ error: "Invalid request" }, { status: 400 });
   }
   try {
     return Response.json({
-      suggestions: await generateSuggestions(body.data.message),
+      suggestions: await generateSuggestions(body.data.message, request.signal),
     });
   } catch (error) {
     console.error("Failed to get suggestions", error);
