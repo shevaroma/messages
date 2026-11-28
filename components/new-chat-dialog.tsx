@@ -34,7 +34,7 @@ const NewChatDialog = ({
   const [creatingChat, setCreatingChat] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const debouncedEmail = useDebounce(email).trim().toLowerCase();
-  const [recipients] = useCollectionData(
+  const [recipients, recipientsLoading] = useCollectionData(
     debouncedEmail !== ""
       ? query(
           collection(firebase.firestore, "users").withConverter(userConverter),
@@ -52,14 +52,23 @@ const NewChatDialog = ({
   const filteredRecipients = recipients?.filter(
     (recipient) => recipient.id !== user.uid,
   );
+  const searchedEmail = email.trim().toLowerCase();
+  const searching =
+    searchedEmail !== "" &&
+    (searchedEmail !== debouncedEmail || recipientsLoading);
+  const shownRecipients = searching ? undefined : filteredRecipients;
+  const status = searching
+    ? "Searching…"
+    : searchedEmail !== "" && filteredRecipients?.length === 0
+      ? "No one found with this email"
+      : null;
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="p-0 gap-0">
         <div
           className={cn(
             "px-6 pt-6",
-            (filteredRecipients === undefined ||
-              filteredRecipients.length === 0) &&
+            (shownRecipients === undefined || shownRecipients.length === 0) &&
               "pb-6",
           )}
         >
@@ -76,10 +85,15 @@ const NewChatDialog = ({
             className="mt-6"
             type="email"
           />
+          {status !== null && (
+            <p role="status" className="mt-4 text-sm text-muted-foreground">
+              {status}
+            </p>
+          )}
         </div>
-        {filteredRecipients !== undefined && filteredRecipients.length > 0 && (
+        {shownRecipients !== undefined && shownRecipients.length > 0 && (
           <div className="p-4">
-            {filteredRecipients.map((recipient) => (
+            {shownRecipients.map((recipient) => (
               <AvatarListItem
                 key={recipient.id}
                 displayName={recipient.displayName}
