@@ -93,19 +93,19 @@ const Bubble = ({
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <File className="size-5" />
-                {message.fileName}
+                <File className="size-5 shrink-0" />
+                <span className="break-words min-w-0">{message.fileName}</span>
               </a>
             ) : (
               <div className="flex items-center gap-2 px-3 py-3">
-                <File className="size-5" />
-                {message.fileName}
+                <File className="size-5 shrink-0" />
+                <span className="break-words min-w-0">{message.fileName}</span>
               </div>
             ))}
           {children !== undefined && (
             <div
               className={cn(
-                "mx-3 mb-1 whitespace-pre-line",
+                "mx-3 mb-1 whitespace-pre-line break-words",
                 message.fileName === undefined && "mt-2",
                 message.fileName === undefined && message.forwarded && "mt-1",
               )}
