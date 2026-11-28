@@ -16,25 +16,29 @@ const useChats = (user: User | null | undefined) => {
   if (user == null) return { chats: undefined, error: undefined };
   return {
     error,
-    chats: chats?.flatMap((chat) => {
-      const recipientIndex = chat.memberUIDs.findIndex(
-        (uid) => uid != user.uid,
-      );
-      const recipientDisplayName = chat.memberDisplayNames[recipientIndex];
-      const recipientPhotoURL = chat.memberPhotoURLs[recipientIndex];
-      const recipientEmail = chat.memberEmails[recipientIndex];
-      // Skip malformed chats without another member.
-      if (
-        recipientDisplayName === undefined ||
-        recipientPhotoURL === undefined ||
-        recipientEmail === undefined
-      ) {
-        return [];
-      }
-      return [
-        { ...chat, recipientDisplayName, recipientPhotoURL, recipientEmail },
-      ];
-    }),
+    chats: chats
+      ?.flatMap((chat) => {
+        const recipientIndex = chat.memberUIDs.findIndex(
+          (uid) => uid != user.uid,
+        );
+        const recipientDisplayName = chat.memberDisplayNames[recipientIndex];
+        const recipientPhotoURL = chat.memberPhotoURLs[recipientIndex];
+        const recipientEmail = chat.memberEmails[recipientIndex];
+        // Skip malformed chats without another member.
+        if (
+          recipientDisplayName === undefined ||
+          recipientPhotoURL === undefined ||
+          recipientEmail === undefined
+        ) {
+          return [];
+        }
+        return [
+          { ...chat, recipientDisplayName, recipientPhotoURL, recipientEmail },
+        ];
+      })
+      .sort((a, b) =>
+        a.recipientDisplayName.localeCompare(b.recipientDisplayName),
+      ),
   };
 };
 
