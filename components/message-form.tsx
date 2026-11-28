@@ -39,10 +39,11 @@ const MessageForm = ({
     <>
       <div className="flex flex-col sticky bottom-0 bg-background p-4 border-t z-10">
         {suggestions.length !== 0 && !isEditing && (
-          <div className="flex gap-2 mb-4 items-center">
+          <div className="flex flex-wrap gap-2 mb-4 items-center">
             <Sparkles className="size-4 mr-2" />
             {suggestions.map((suggestion, index) => (
               <button
+                type="button"
                 key={index}
                 className="inline-block border hover:bg-accent text-sm px-4 rounded-full h-9 transition-colors"
                 onClick={() => {
@@ -63,6 +64,7 @@ const MessageForm = ({
           <div className="pl-4 pr-2 h-11 w-full bg-accent rounded-t-xl rounded-b mb-2 text-sm flex items-center justify-between">
             Editing
             <button
+              type="button"
               className="size-7 text-foreground transition-colors flex items-center justify-center"
               onClick={onCancelEdit}
               aria-label="Cancel editing"
@@ -126,7 +128,7 @@ const MessageForm = ({
               </Button>
             )}
             <Button
-              type="submit"
+              type="button"
               disabled={!sendingEnabled}
               size="icon"
               onClick={onSend}
