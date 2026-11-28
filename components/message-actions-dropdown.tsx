@@ -46,12 +46,10 @@ const MessageActionsDropdown = ({
                 <DropdownMenuSubContent>
                   <div className="flex">
                     {reactions.map((buttonReaction) => (
-                      <Button
+                      <DropdownMenuItem
                         key={buttonReaction}
-                        size="icon"
-                        variant="ghost"
                         className={cn(
-                          "text-base",
+                          "size-9 justify-center p-0 text-base",
                           reaction === buttonReaction && "bg-accent",
                         )}
                         onClick={() => {
@@ -63,7 +61,7 @@ const MessageActionsDropdown = ({
                         }}
                       >
                         {buttonReaction}
-                      </Button>
+                      </DropdownMenuItem>
                     ))}
                   </div>
                 </DropdownMenuSubContent>
