@@ -50,7 +50,7 @@ const ChatPageContent = ({ chatID }: { chatID: string }) => {
   }
   return (
     <>
-      <div className="w-full flex flex-col h-screen">
+      <div className="w-full flex flex-col h-dvh">
         <ChatPageHeader
           theme={data.chat.theme}
           chatReference={data.chatReference}
