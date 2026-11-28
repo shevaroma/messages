@@ -63,7 +63,7 @@ const Bubble = ({
         )}
         ref={ref}
       >
-        <div className="opacity-0 group-hover:opacity-100 transition-opacity">
+        <div className="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 has-[[data-state=open]]:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity">
           <MessageActionsDropdown
             onForward={onForward}
             onEdit={onEdit}
