@@ -21,6 +21,7 @@ import Header from "@/components/header";
 const ChatPageContent = ({ chatID }: { chatID: string }) => {
   const data = useChatPageData(chatID);
   const [message, setMessage] = useState("");
+  const [sendError, setSendError] = useState<string | null>(null);
   const [editedMessageID, setEditedMessageID] = useState<string | null>(null);
   const [previousEditedMessageContent, setPreviousEditedMessageContent] =
     useState<string | null>(null);
@@ -113,17 +114,28 @@ const ChatPageContent = ({ chatID }: { chatID: string }) => {
           fileUploaded={fileDownloadURL !== undefined}
           onSend={() => {
             const trimmed = message.trim();
+            setSendError(null);
             if (editedMessageID !== null) {
-              void updateMessageContent(editedMessageID, chatID, trimmed);
+              updateMessageContent(editedMessageID, chatID, trimmed).catch(
+                (error) => {
+                  console.error("Failed to edit message", error);
+                  setSendError("Couldn't save the edit.");
+                },
+              );
             } else {
-              void addMessage(
+              addMessage(
                 chatID,
                 trimmed.length === 0 ? undefined : trimmed,
                 data.user,
                 false,
                 file?.name,
                 fileDownloadURL,
-              );
+              ).catch((error) => {
+                console.error("Failed to send message", error);
+                setSendError("Couldn't send the message.");
+                // Restore the text unless something new was typed.
+                setMessage((current) => (current === "" ? trimmed : current));
+              });
               setMessage("");
               markFileSent();
             }
@@ -132,7 +144,7 @@ const ChatPageContent = ({ chatID }: { chatID: string }) => {
             setMessage("");
           }}
           suggestions={suggestions}
-          error={fileError}
+          error={sendError ?? fileError}
         />
       </div>
       <ForwardDialog
