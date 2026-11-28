@@ -46,6 +46,7 @@ const UserSidebarMenu = ({
   signOut: () => void;
 }) => {
   const { theme, setTheme } = useTheme();
+  const { isMobile } = useSidebar();
   return (
     <SidebarMenu>
       <SidebarMenuItem>
@@ -65,7 +66,7 @@ const UserSidebarMenu = ({
           </DropdownMenuTrigger>
           <DropdownMenuContent
             className="w-[--radix-dropdown-menu-trigger-width] min-w-56"
-            side={useSidebar().isMobile ? "bottom" : "right"}
+            side={isMobile ? "bottom" : "right"}
             align="end"
             sideOffset={4}
           >
