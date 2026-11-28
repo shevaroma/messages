@@ -16,15 +16,15 @@ const ForwardDialog = ({
   user: User;
   onForward: (chatID: string) => void;
 }) => {
-  const chats = useChats(user);
-  if (chats === undefined) return null;
+  // Listen to the chats only while the dialog is open.
+  const chats = useChats(open ? user : null);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="p-0 gap-0">
         <DialogTitle className="p-6 border-b">Forward</DialogTitle>
         <ScrollArea className="px-4 max-h-[min(calc(100vh_-_5.625rem),_24rem)]">
           <div className="h-4" />
-          {chats.map((chat) => (
+          {chats?.map((chat) => (
             <AvatarListItem
               key={chat.id}
               displayName={chat.recipientDisplayName}
