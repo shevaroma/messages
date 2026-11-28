@@ -129,10 +129,22 @@ service cloud.firestore {
               && request.resource.data.fileName.size() > 0
               && isFileDownloadURL(request.resource.data.fileDownloadURL)))
           && ('content' in request.resource.data || 'fileName' in request.resource.data);
-        // The sender may edit the content; the recipient may mark it read and react.
+        // The sender may edit the text of messages they wrote, which marks them
+        // edited; the recipient may mark a message read, never unread, and react
+        // with one of the reactions in components/message-actions-dropdown.tsx.
         allow update: if isChatMember(chatID) && (
-          (resource.data.sender == request.auth.uid && changesOnly(['content', 'edited']))
-          || (resource.data.sender != request.auth.uid && changesOnly(['read', 'reaction']))
+          (resource.data.sender == request.auth.uid
+            && changesOnly(['content', 'edited'])
+            && resource.data.forwarded != true
+            && 'content' in resource.data
+            && isContent(request.resource.data.content)
+            && request.resource.data.edited == true)
+          || (resource.data.sender != request.auth.uid
+            && changesOnly(['read', 'reaction'])
+            && request.resource.data.read is bool
+            && (request.resource.data.read || !resource.data.read)
+            && (!('reaction' in request.resource.data)
+              || request.resource.data.reaction in ['👍', '❤️', '😂', '😮', '😢', '😡']))
         );
       }
     }
