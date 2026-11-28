@@ -144,7 +144,6 @@ const ChatPageContent = ({ chatID }: { chatID: string }) => {
                 // Restore the text unless something new was typed.
                 setMessage((current) => (current === "" ? trimmed : current));
               });
-              setMessage("");
               markFileSent();
             }
             setEditedMessageID(null);

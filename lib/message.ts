@@ -83,7 +83,7 @@ const addMessage = async (
   chatID: string,
   content: string | undefined,
   sender: User,
-  forwarded: boolean = false,
+  forwarded: boolean,
   fileName: string | undefined,
   fileDownloadURL: string | undefined,
 ) => {
@@ -134,7 +134,6 @@ const updateMessageReaction = async (
 
 export type { Message };
 export {
-  message,
   messageConverter,
   addMessage,
   updateMessageContent,

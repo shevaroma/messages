@@ -28,7 +28,6 @@ const ChatPageHeader = ({
   recipientEmail: string;
 }) => (
   <Header
-    className="sticky top-0 z-20"
     trailingButtons={
       <DropdownMenu>
         <DropdownMenuTrigger asChild>

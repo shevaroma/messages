@@ -37,7 +37,7 @@ const MessageForm = ({
     (!isEditing || (isEditedMessageChanged && message.trim().length > 0));
   return (
     <>
-      <div className="flex flex-col sticky bottom-0 bg-background p-4 border-t z-10">
+      <div className="flex flex-col bg-background p-4 border-t">
         {suggestions.length !== 0 && !isEditing && (
           <div className="flex flex-wrap gap-2 mb-4 items-center">
             <Sparkles className="size-4 mr-2" />
@@ -107,9 +107,6 @@ const MessageForm = ({
                 uploaded={fileUploaded}
                 onRemove={() => {
                   onFileChange(undefined);
-                  if (fileInputRef.current !== null) {
-                    fileInputRef.current.value = "";
-                  }
                 }}
               />
             ) : (

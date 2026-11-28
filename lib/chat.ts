@@ -145,4 +145,4 @@ const updateChats = async (user: FirebaseUser) => {
 };
 
 export type { Chat };
-export { chatConverter, chat, addChat, updateChats };
+export { chatConverter, addChat, updateChats };

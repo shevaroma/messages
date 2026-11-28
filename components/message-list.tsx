@@ -83,7 +83,7 @@ const MessageList = ({
       element.removeEventListener("scroll", onScroll);
       resizeObserver.disconnect();
     };
-  }, [viewport]);
+  }, []);
   return (
     <ScrollArea className="flex-grow" viewportRef={viewport}>
       <div className="flex flex-col gap-2 p-4">
@@ -120,7 +120,6 @@ const MessageList = ({
               onEdit={
                 sent && message.content !== undefined && !message.forwarded
                   ? () => {
-                      if (message.content === undefined) return;
                       onEdit(message);
                     }
                   : null
