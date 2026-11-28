@@ -65,6 +65,7 @@ const MessageForm = ({
             <button
               className="size-7 text-foreground transition-colors flex items-center justify-center"
               onClick={onCancelEdit}
+              aria-label="Cancel editing"
             >
               <X className="size-4" />
             </button>
@@ -111,6 +112,7 @@ const MessageForm = ({
               />
             ) : (
               <Button
+                aria-label="Attach file"
                 onClick={() => {
                   fileInputRef.current?.click();
                 }}
@@ -128,6 +130,7 @@ const MessageForm = ({
               disabled={!sendingEnabled}
               size="icon"
               onClick={onSend}
+              aria-label={isEditing ? "Save edit" : "Send"}
               className="size-9 rounded-full"
             >
               {isEditing ? <Check /> : <SendHorizonal />}

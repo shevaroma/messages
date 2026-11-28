@@ -92,6 +92,7 @@ const ChatLayout = ({ children }: { children: ReactNode }) => {
             <div className="flex items-center justify-between h-16 px-4 border-b">
               <h1 className="text-xl font-bold">Messages</h1>
               <Button
+                aria-label="New chat"
                 variant="ghost"
                 size="icon"
                 className="-mr-3"

@@ -31,6 +31,7 @@ const FileChip = ({
         variant="ghost"
         className="size-6 hover:bg-zinc-200 dark:hover:bg-zinc-600 ml-2 rounded-full"
         onClick={onRemove}
+        aria-label={`Remove ${file.name}`}
       >
         <X className="size-4" />
       </Button>

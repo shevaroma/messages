@@ -32,7 +32,12 @@ const ChatPageHeader = ({
     trailingButtons={
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button size="icon" variant="ghost" className="-mr-3">
+          <Button
+            size="icon"
+            variant="ghost"
+            className="-mr-3"
+            aria-label="Chat theme"
+          >
             <Palette />
           </Button>
         </DropdownMenuTrigger>
