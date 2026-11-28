@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 const useDebounce = (value: string, delay: number = 300): string => {
-  const [debounced, setDebounced] = useState("");
+  const [debounced, setDebounced] = useState(value);
   useEffect(() => {
     if (value === "") {
       setDebounced("");
