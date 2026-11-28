@@ -14,7 +14,7 @@ import {
 import ChatPageHeader from "@/components/chat-page-header";
 import useFile from "@/hooks/use-file";
 import useSuggestions from "@/hooks/use-suggestions";
-import { MessageSquare, MessageSquareOff } from "lucide-react";
+import { Loader2, MessageSquare, MessageSquareOff } from "lucide-react";
 import MessageList from "@/components/message-list";
 import Header from "@/components/header";
 import StatusMessage from "@/components/status-message";
@@ -39,7 +39,16 @@ const ChatPageContent = ({ chatID }: { chatID: string }) => {
     data.status === "ready" ? data.messages : undefined,
     data.status === "ready" ? data.user : undefined,
   );
-  if (data.status === "loading") return;
+  if (data.status === "loading") {
+    return (
+      <div className="flex flex-col w-full h-dvh">
+        <Header />
+        <StatusMessage icon={<Loader2 className="animate-spin" />}>
+          Loading
+        </StatusMessage>
+      </div>
+    );
+  }
   if (data.status === "not-found") {
     return (
       <div className="flex flex-col w-full">

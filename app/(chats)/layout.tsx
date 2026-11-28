@@ -27,7 +27,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import useChats from "@/hooks/use-chats";
 import { Button } from "@/components/ui/button";
-import { CircleAlert, SquarePen } from "lucide-react";
+import { CircleAlert, Loader2, SquarePen } from "lucide-react";
 import NewChatDialog from "@/components/new-chat-dialog";
 import AvatarWithFallback from "@/components/avatar-with-fallback";
 import { addOrUpdateUser } from "@/lib/user";
@@ -74,7 +74,16 @@ const ChatLayout = ({ children }: { children: ReactNode }) => {
       </StatusMessage>
     );
   }
-  if (user == null || chats === undefined) return;
+  if (user == null || chats === undefined) {
+    return (
+      <StatusMessage
+        icon={<Loader2 className="animate-spin" />}
+        className="h-dvh"
+      >
+        Loading
+      </StatusMessage>
+    );
+  }
   return (
     <>
       <SidebarProvider>
