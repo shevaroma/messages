@@ -31,6 +31,8 @@ const NewChatDialog = ({
 }) => {
   const router = useRouter();
   const [email, setEmail] = useState("");
+  const [creatingChat, setCreatingChat] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const debouncedEmail = useDebounce(email).trim().toLowerCase();
   const [recipients] = useCollectionData(
     debouncedEmail !== ""
@@ -41,7 +43,10 @@ const NewChatDialog = ({
       : null,
   );
   const handleOpenChange = (open: boolean) => {
-    if (!open) setEmail("");
+    if (!open) {
+      setEmail("");
+      setError(null);
+    }
     onOpenChange(open);
   };
   const filteredRecipients = recipients?.filter(
@@ -80,13 +85,28 @@ const NewChatDialog = ({
                 displayName={recipient.displayName}
                 email={recipient.email}
                 photoURL={recipient.photoURL}
+                disabled={creatingChat}
                 onClick={async () => {
-                  handleOpenChange(false);
-                  const chatID = await addChat(user, recipient);
-                  router.push(`/${chatID}`);
+                  setCreatingChat(true);
+                  setError(null);
+                  try {
+                    const chatID = await addChat(user, recipient);
+                    handleOpenChange(false);
+                    router.push(`/${chatID}`);
+                  } catch (error) {
+                    console.error("Failed to start chat", error);
+                    setError("Couldn't start the chat.");
+                  } finally {
+                    setCreatingChat(false);
+                  }
                 }}
               />
             ))}
+            {error !== null && (
+              <p role="alert" className="text-sm text-destructive px-2 pt-2">
+                {error}
+              </p>
+            )}
           </div>
         )}
       </DialogContent>

@@ -6,15 +6,19 @@ const AvatarListItem = ({
   email,
   photoURL,
   onClick,
+  disabled = false,
 }: {
   displayName: string;
   email: string;
   photoURL: string;
   onClick: () => void;
+  disabled?: boolean;
 }) => (
   <button
+    type="button"
     onClick={onClick}
-    className="flex gap-3 text-sm h-14 text-left items-center px-2 hover:bg-accent rounded-md w-full transition-colors"
+    disabled={disabled}
+    className="flex gap-3 text-sm h-14 text-left items-center px-2 hover:bg-accent rounded-md w-full transition-colors disabled:opacity-50"
   >
     <AvatarWithFallback displayName={displayName} photoURL={photoURL} />
     <div>
