@@ -4,7 +4,7 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { User } from "@firebase/auth";
+import { User } from "firebase/auth";
 import useChats from "@/hooks/use-chats";
 import React from "react";
 import AvatarListItem from "@/components/avatar-list-item";

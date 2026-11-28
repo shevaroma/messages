@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import getSuggestions from "@/lib/suggestions";
 import { Message } from "@/lib/message";
-import { User } from "@firebase/auth";
+import { User } from "firebase/auth";
 
 const useSuggestions = (messages?: Message[], user?: User) => {
   const [suggestions, setSuggestions] = useState<string[]>([]);

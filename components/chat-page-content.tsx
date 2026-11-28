@@ -1,6 +1,6 @@
 "use client";
 
-import { doc, updateDoc } from "@firebase/firestore";
+import { doc, updateDoc } from "firebase/firestore";
 import React, { useState } from "react";
 import MessageForm from "@/components/message-form";
 import useChatPageData from "@/hooks/use-chat-page-data";

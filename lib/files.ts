@@ -3,7 +3,7 @@ import {
   getDownloadURL,
   ref,
   uploadBytes,
-} from "@firebase/storage";
+} from "firebase/storage";
 import firebase from "@/lib/firebase";
 
 const addFile = async (file: File, chatID: string) => {

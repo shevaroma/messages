@@ -1,7 +1,7 @@
 import { useAuthState } from "react-firebase-hooks/auth";
 import firebase from "@/lib/firebase";
 import { useState } from "react";
-import { collection, doc, limit, orderBy, query } from "@firebase/firestore";
+import { collection, doc, limit, orderBy, query } from "firebase/firestore";
 import {
   useCollectionData,
   useDocumentData,

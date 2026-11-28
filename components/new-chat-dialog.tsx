@@ -9,13 +9,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { collection, query, where } from "@firebase/firestore";
+import { collection, query, where } from "firebase/firestore";
 import firebase from "@/lib/firebase";
 import { userConverter } from "@/lib/user";
 import { useCollectionData } from "react-firebase-hooks/firestore";
 import AvatarListItem from "@/components/avatar-list-item";
 import { addChat } from "@/lib/chat";
-import { User } from "@firebase/auth";
+import { User } from "firebase/auth";
 import useDebounce from "@/hooks/use-debounce";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";

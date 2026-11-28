@@ -1,6 +1,6 @@
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Message } from "@/lib/message";
-import { User } from "@firebase/auth";
+import { User } from "firebase/auth";
 import Bubble from "@/components/bubble";
 import themes from "@/app/themes";
 import { useEffect, useLayoutEffect, useRef } from "react";

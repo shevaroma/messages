@@ -1,5 +1,5 @@
-import { doc, FirestoreDataConverter, setDoc } from "@firebase/firestore";
-import { User as FirebaseUser } from "@firebase/auth";
+import { doc, FirestoreDataConverter, setDoc } from "firebase/firestore";
+import { User as FirebaseUser } from "firebase/auth";
 import firebase from "@/lib/firebase";
 
 type User = {

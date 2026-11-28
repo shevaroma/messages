@@ -22,7 +22,7 @@ import {
 import { useAuthState } from "react-firebase-hooks/auth";
 import firebase from "@/lib/firebase";
 import UserSidebarMenu from "@/components/user-sidebar-menu";
-import { signOut } from "@firebase/auth";
+import { signOut } from "firebase/auth";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import useChats from "@/hooks/use-chats";

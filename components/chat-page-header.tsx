@@ -7,7 +7,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { Palette } from "lucide-react";
-import { DocumentReference, updateDoc } from "@firebase/firestore";
+import { DocumentReference, updateDoc } from "firebase/firestore";
 import AvatarWithFallback from "@/components/avatar-with-fallback";
 import Header from "@/components/header";
 import React from "react";

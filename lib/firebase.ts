@@ -1,7 +1,7 @@
-import { getAuth, GoogleAuthProvider } from "@firebase/auth";
-import { getApp, getApps, initializeApp } from "@firebase/app";
-import { getFirestore } from "@firebase/firestore";
-import { getStorage } from "@firebase/storage";
+import { getAuth, GoogleAuthProvider } from "firebase/auth";
+import { getApp, getApps, initializeApp } from "firebase/app";
+import { getFirestore } from "firebase/firestore";
+import { getStorage } from "firebase/storage";
 
 // Reuse the app across hot reloads.
 const app =

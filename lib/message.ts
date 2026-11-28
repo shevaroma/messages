@@ -7,8 +7,8 @@ import {
   serverTimestamp,
   Timestamp,
   updateDoc,
-} from "@firebase/firestore";
-import { User } from "@firebase/auth";
+} from "firebase/firestore";
+import { User } from "firebase/auth";
 import firebase from "@/lib/firebase";
 
 type Message = {

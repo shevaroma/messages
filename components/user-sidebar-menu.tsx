@@ -21,7 +21,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { User } from "@firebase/auth";
+import { User } from "firebase/auth";
 import { useTheme } from "next-themes";
 import AvatarWithFallback from "@/components/avatar-with-fallback";
 

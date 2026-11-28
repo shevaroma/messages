@@ -8,8 +8,8 @@ import {
   runTransaction,
   where,
   writeBatch,
-} from "@firebase/firestore";
-import { User as FirebaseUser } from "@firebase/auth";
+} from "firebase/firestore";
+import { User as FirebaseUser } from "firebase/auth";
 import { User } from "@/lib/user";
 import firebase from "@/lib/firebase";
 

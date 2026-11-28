@@ -1,8 +1,8 @@
 import { useCollectionData } from "react-firebase-hooks/firestore";
-import { collection, query, where } from "@firebase/firestore";
+import { collection, query, where } from "firebase/firestore";
 import firebase from "@/lib/firebase";
 import { chatConverter } from "@/lib/chat";
-import { User } from "@firebase/auth";
+import { User } from "firebase/auth";
 
 const useChats = (user: User | null | undefined) => {
   const [chats, , error] = useCollectionData(

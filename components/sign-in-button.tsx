@@ -1,8 +1,8 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { signInWithPopup } from "@firebase/auth";
-import { FirebaseError } from "@firebase/app";
+import { signInWithPopup } from "firebase/auth";
+import { FirebaseError } from "firebase/app";
 import firebase from "@/lib/firebase";
 import GoogleIcon from "@/components/google-icon";
 import { useRouter } from "next/navigation";
