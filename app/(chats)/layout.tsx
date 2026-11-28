@@ -1,6 +1,12 @@
 "use client";
 
-import React, { ReactNode, useEffect, useState } from "react";
+import React, {
+  ComponentProps,
+  forwardRef,
+  ReactNode,
+  useEffect,
+  useState,
+} from "react";
 import {
   Sidebar,
   SidebarContent,
@@ -11,6 +17,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import { useAuthState } from "react-firebase-hooks/auth";
 import firebase from "@/lib/firebase";
@@ -25,6 +32,24 @@ import NewChatDialog from "@/components/new-chat-dialog";
 import AvatarWithFallback from "@/components/avatar-with-fallback";
 import { addOrUpdateUser } from "@/lib/user";
 import { updateChats } from "@/lib/chat";
+
+// Closes the mobile sidebar when a chat is opened.
+const ChatLink = forwardRef<HTMLAnchorElement, ComponentProps<typeof Link>>(
+  ({ onClick, ...props }, ref) => {
+    const { setOpenMobile } = useSidebar();
+    return (
+      <Link
+        ref={ref}
+        onClick={(event) => {
+          onClick?.(event);
+          setOpenMobile(false);
+        }}
+        {...props}
+      />
+    );
+  },
+);
+ChatLink.displayName = "ChatLink";
 
 const ChatLayout = ({ children }: { children: ReactNode }) => {
   const pathName = usePathname();
@@ -69,14 +94,14 @@ const ChatLayout = ({ children }: { children: ReactNode }) => {
                         asChild
                         isActive={pathName === `/${chat.id}`}
                       >
-                        <Link href={`/${chat.id}`}>
+                        <ChatLink href={`/${chat.id}`}>
                           <AvatarWithFallback
                             displayName={chat.recipientDisplayName}
                             photoURL={chat.recipientPhotoURL}
                             className="size-6"
                           />
                           {chat.recipientDisplayName}
-                        </Link>
+                        </ChatLink>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                   ))}
