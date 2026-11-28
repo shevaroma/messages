@@ -3,5 +3,9 @@
     "next/core-web-vitals",
     "next/typescript",
     "plugin:prettier/recommended"
+  ],
+  "ignorePatterns": [
+    ".next/",
+    "next-env.d.ts"
   ]
 }
