@@ -96,10 +96,16 @@ service cloud.firestore {
         && hasValidProfiles(request.resource.data)
         && hasRecipientProfile(request.resource.data)
         && isTheme(request.resource.data.theme);
-      // Members may change the theme and member profile fields, never membership.
+      // Members may change the theme and their own profile, never membership or
+      // the other member's profile.
       allow update: if signedIn()
         && request.auth.uid in resource.data.memberUIDs
-        && changesOnly(['theme', 'memberDisplayNames', 'memberEmails', 'memberPhotoURLs']);
+        && changesOnly(['theme', 'memberDisplayNames', 'memberEmails', 'memberPhotoURLs'])
+        && isTheme(request.resource.data.theme)
+        && hasValidProfiles(request.resource.data)
+        && request.resource.data.memberDisplayNames[recipientIndex(resource.data)] == resource.data.memberDisplayNames[recipientIndex(resource.data)]
+        && request.resource.data.memberEmails[recipientIndex(resource.data)] == resource.data.memberEmails[recipientIndex(resource.data)]
+        && request.resource.data.memberPhotoURLs[recipientIndex(resource.data)] == resource.data.memberPhotoURLs[recipientIndex(resource.data)];
 
       match /messages/{messageID} {
         allow read: if isChatMember(chatID);
