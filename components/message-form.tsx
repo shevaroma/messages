@@ -16,6 +16,7 @@ const MessageForm = ({
   fileUploaded,
   onSend,
   suggestions,
+  error,
 }: {
   message: string;
   onMessageChange: (message: string) => void;
@@ -27,6 +28,7 @@ const MessageForm = ({
   fileUploaded: boolean;
   onSend: () => void;
   suggestions: string[];
+  error: string | null;
 }) => {
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const sendingEnabled =
@@ -51,6 +53,11 @@ const MessageForm = ({
               </button>
             ))}
           </div>
+        )}
+        {error !== null && (
+          <p role="alert" className="text-sm text-destructive mb-2">
+            {error}
+          </p>
         )}
         {isEditing && (
           <div className="pl-4 pr-2 h-11 w-full bg-accent rounded-t-xl rounded-b mb-2 text-sm flex items-center justify-between">

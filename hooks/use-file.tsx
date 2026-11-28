@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { addFile, removeFile } from "@/lib/files";
 
+// Must match the limit in storage.rules.
+const MAX_FILE_SIZE = 25 * 1024 * 1024;
+
 const useFile = (chatID: string) => {
-  const [file, setFile] = useState<File>();
+  const [file, setSelectedFile] = useState<File>();
+  const [fileError, setFileError] = useState<string | null>(null);
   const [fileDownloadURL, setFileDownloadURL] = useState<string>();
   // Set when the file was sent, so its upload is kept instead of deleted.
   const sent = useRef(false);
@@ -25,7 +29,8 @@ const useFile = (chatID: string) => {
       (error) => {
         if (cancelled) return;
         console.error("File upload failed", error);
-        setFile(undefined);
+        setFileError(`Couldn't upload ${file.name}.`);
+        setSelectedFile(undefined);
       },
     );
     return () => {
@@ -36,12 +41,20 @@ const useFile = (chatID: string) => {
       }
     };
   }, [file, chatID]);
+  const setFile = (file?: File) => {
+    if (file !== undefined && file.size >= MAX_FILE_SIZE) {
+      setFileError(`${file.name} is too large. Files must be under 25 MB.`);
+      return;
+    }
+    setFileError(null);
+    setSelectedFile(file);
+  };
   const markFileSent = () => {
     if (file === undefined) return;
     sent.current = true;
-    setFile(undefined);
+    setSelectedFile(undefined);
   };
-  return { file, setFile, fileDownloadURL, markFileSent };
+  return { file, setFile, fileDownloadURL, fileError, markFileSent };
 };
 
 export default useFile;

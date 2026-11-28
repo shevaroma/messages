@@ -31,7 +31,8 @@ const ChatPageContent = ({ chatID }: { chatID: string }) => {
     open: false,
     message: null,
   });
-  const { file, setFile, fileDownloadURL, markFileSent } = useFile(chatID);
+  const { file, setFile, fileDownloadURL, fileError, markFileSent } =
+    useFile(chatID);
   const suggestions = useSuggestions(
     data.status === "ready" ? data.messages : undefined,
     data.status === "ready" ? data.user : undefined,
@@ -131,6 +132,7 @@ const ChatPageContent = ({ chatID }: { chatID: string }) => {
             setMessage("");
           }}
           suggestions={suggestions}
+          error={fileError}
         />
       </div>
       <ForwardDialog
