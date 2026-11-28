@@ -30,4 +30,13 @@ const removeFile = async (path: string) => {
   }
 };
 
-export { addFile, removeFile };
+// Whether a URL is a download URL of a file in this project's storage bucket,
+// so messages cannot link to arbitrary sites or javascript: URIs.
+const isFileDownloadURL = (url: string) => {
+  const bucket = firebase.storage.app.options.storageBucket;
+  if (bucket === undefined) return false;
+  const prefix = `https://firebasestorage.googleapis.com/v0/b/${encodeURIComponent(bucket)}/o/`;
+  return url.startsWith(prefix);
+};
+
+export { addFile, removeFile, isFileDownloadURL };

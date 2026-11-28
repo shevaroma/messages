@@ -6,6 +6,7 @@ import MessageActionsDropdown from "@/components/message-actions-dropdown";
 import { Check, CheckCheck, File, Forward } from "lucide-react";
 import { Message } from "@/lib/message";
 import { Theme } from "@/app/themes";
+import { isFileDownloadURL } from "@/lib/files";
 
 const Bubble = ({
   message,
@@ -83,16 +84,25 @@ const Bubble = ({
               Forwarded
             </div>
           )}
-          {message.fileName !== undefined && (
-            <a
-              href={message.fileDownloadURL}
-              className="flex items-center gap-2 px-3 py-3"
-              target="_blank"
-            >
-              <File className="size-5" />
-              {message.fileName}
-            </a>
-          )}
+          {message.fileName !== undefined &&
+            (message.fileDownloadURL !== undefined &&
+            isFileDownloadURL(message.fileDownloadURL) ? (
+              <a
+                href={message.fileDownloadURL}
+                className="flex items-center gap-2 px-3 py-3"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <File className="size-5" />
+                {message.fileName}
+              </a>
+            ) : (
+              // Files with a missing or foreign URL are shown without a link.
+              <div className="flex items-center gap-2 px-3 py-3">
+                <File className="size-5" />
+                {message.fileName}
+              </div>
+            ))}
           {children !== undefined && (
             <div
               className={cn(
