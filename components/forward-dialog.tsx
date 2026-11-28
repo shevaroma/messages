@@ -1,4 +1,9 @@
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { User } from "@firebase/auth";
 import useChats from "@/hooks/use-chats";
 import React from "react";
@@ -22,6 +27,9 @@ const ForwardDialog = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="p-0 gap-0">
         <DialogTitle className="p-6 border-b">Forward</DialogTitle>
+        <DialogDescription className="sr-only">
+          Choose a chat to forward the message to.
+        </DialogDescription>
         <ScrollArea className="px-4 max-h-[min(calc(100vh_-_5.625rem),_24rem)]">
           <div className="h-4" />
           {chats?.map((chat) => (

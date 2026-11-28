@@ -4,6 +4,7 @@ import { useState } from "react";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -59,6 +60,9 @@ const NewChatDialog = ({
         >
           <DialogHeader>
             <DialogTitle>New chat</DialogTitle>
+            <DialogDescription className="sr-only">
+              Find someone by email to start a chat.
+            </DialogDescription>
           </DialogHeader>
           <Input
             placeholder="Recipient email"
