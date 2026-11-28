@@ -15,8 +15,7 @@ service cloud.firestore {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
     }
 
-    // A Firebase Storage download URL of an uploaded chat file. Forwarded files
-    // keep the URL of their original chat, so any chat ID is accepted.
+    // Any chat ID, since forwarded files keep their original chat's URL.
     function isFileDownloadURL(url) {
       return url is string
         && url.matches('https://firebasestorage[.]googleapis[.]com/v0/b/[^/?#]+/o/files%2F[^/?#]+%2F[^/?#]+[?]alt=media&token=[^&#]+');
@@ -31,7 +30,6 @@ service cloud.firestore {
       return theme in ['neutral', 'blue', 'green', 'rose', 'violet'];
     }
 
-    // The user and one other member.
     function isMemberPair(uids) {
       return uids is list
         && uids.size() == 2
@@ -41,7 +39,6 @@ service cloud.firestore {
         && request.auth.uid in uids;
     }
 
-    // Indexes of the user and the other member in the member lists.
     function userIndex(chat) {
       return chat.memberUIDs[0] == request.auth.uid ? 0 : 1;
     }
@@ -50,7 +47,6 @@ service cloud.firestore {
       return 1 - userIndex(chat);
     }
 
-    // Profile lists with a string per member and the user's verified email.
     function hasValidProfiles(chat) {
       return chat.memberDisplayNames is list && chat.memberDisplayNames.size() == 2
         && chat.memberEmails is list && chat.memberEmails.size() == 2
@@ -84,13 +80,9 @@ service cloud.firestore {
     }
 
     match /chats/{chatID} {
-      // Reading a missing chat is allowed, so a chat can be looked up by the
-      // ID derived from its members before it is created.
+      // Missing chats are readable so addChat can check for one first.
       allow read: if signedIn()
         && (resource == null || request.auth.uid in resource.data.memberUIDs);
-      // A chat between the user and someone else, with the ID derived from both
-      // members, the recipient's profile as stored in their user document, the
-      // user's verified email and a known theme.
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(chatKeys())
         && request.resource.data.keys().hasAll(chatKeys())
@@ -100,8 +92,7 @@ service cloud.firestore {
         && hasValidProfiles(request.resource.data)
         && hasRecipientProfile(request.resource.data)
         && isTheme(request.resource.data.theme);
-      // Members may change the theme and their own profile, never membership or
-      // the other member's profile.
+      // Members may change the theme and their own profile only.
       allow update: if signedIn()
         && request.auth.uid in resource.data.memberUIDs
         && changesOnly(['theme', 'memberDisplayNames', 'memberEmails', 'memberPhotoURLs'])
@@ -113,7 +104,6 @@ service cloud.firestore {
 
       match /messages/{messageID} {
         allow read: if isChatMember(chatID);
-        // A message has text, a file or both; a file has a name and a URL.
         allow create: if isChatMember(chatID)
           && request.resource.data.keys().hasOnly(['sender', 'timestamp', 'read', 'edited', 'forwarded', 'content', 'fileName', 'fileDownloadURL'])
           && request.resource.data.keys().hasAll(['sender', 'timestamp', 'read', 'edited', 'forwarded'])
@@ -129,9 +119,8 @@ service cloud.firestore {
               && request.resource.data.fileName.size() > 0
               && isFileDownloadURL(request.resource.data.fileDownloadURL)))
           && ('content' in request.resource.data || 'fileName' in request.resource.data);
-        // The sender may edit the text of messages they wrote, which marks them
-        // edited; the recipient may mark a message read, never unread, and react
-        // with one of the reactions in components/message-actions-dropdown.tsx.
+        // The sender may edit the text; the recipient may mark read and react.
+        // The reactions must match components/message-actions-dropdown.tsx.
         allow update: if isChatMember(chatID) && (
           (resource.data.sender == request.auth.uid
             && changesOnly(['content', 'edited'])

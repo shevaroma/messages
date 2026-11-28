@@ -62,8 +62,7 @@ const addChat = async (user: FirebaseUser, recipient: User) => {
     firebase.firestore,
     "chats",
   ).withConverter(chatConverter);
-  // The ID is derived from both members, so concurrent or repeated requests
-  // for the same pair end up in the same chat instead of duplicates.
+  // Derived from both members, so the same pair never gets two chats.
   const chatReference = doc(
     chatCollectionReference,
     [user.uid, recipient.id].sort().join("_"),
@@ -88,7 +87,6 @@ const addChat = async (user: FirebaseUser, recipient: User) => {
         [user.uid, recipient.id],
         [user.displayName ?? "", recipient.displayName],
         [user.photoURL ?? "", recipient.photoURL],
-        // Stored in lowercase like in the users collection.
         [user.email?.toLowerCase() ?? "", recipient.email],
       ),
     );
@@ -96,6 +94,7 @@ const addChat = async (user: FirebaseUser, recipient: User) => {
   return chatReference.id;
 };
 
+// The maximum number of writes in a batch.
 const BATCH_SIZE = 500;
 
 const updateChats = async (user: FirebaseUser) => {
@@ -136,7 +135,6 @@ const updateChats = async (user: FirebaseUser) => {
       },
     ];
   });
-  // A batch holds at most 500 writes.
   for (let start = 0; start < updates.length; start += BATCH_SIZE) {
     const batch = writeBatch(firebase.firestore);
     updates.slice(start, start + BATCH_SIZE).forEach(({ reference, data }) => {

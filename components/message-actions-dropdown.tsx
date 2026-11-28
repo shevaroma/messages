@@ -14,7 +14,6 @@ import {
 import { cn } from "@/lib/utils";
 import React from "react";
 
-// Must match the reactions allowed in firestore.rules.
 const reactions = ["👍", "❤️", "😂", "😮", "😢", "😡"];
 
 const MessageActionsDropdown = ({

@@ -4,7 +4,6 @@ import { z } from "zod";
 import getModel from "@/lib/ai/model";
 
 const MAX_SUGGESTIONS = 2;
-// Two very short replies need few tokens; this caps the cost of a request.
 const MAX_OUTPUT_TOKENS = 200;
 const TIMEOUT_MS = 15000;
 
@@ -16,8 +15,7 @@ const suggestionsSchema = z.object({
 
 /**
  * Suggests short replies to a message. The model defaults to the one set in
- * AI_MODEL and can be passed in, for example a mock in tests. The request is
- * cancelled after a timeout or when abortSignal is aborted.
+ * AI_MODEL and can be passed in, for example a mock in tests.
  */
 const generateSuggestions = async (
   message: string,

@@ -10,7 +10,6 @@ const useSuggestions = (messages?: Message[], user?: User) => {
       ? messages[messages.length - 1]
       : null;
   useEffect(() => {
-    // Hide suggestions for the previous message while new ones load.
     setSuggestions([]);
     if (user === undefined || lastMessage?.sender === undefined) return;
     const content = lastMessage.content;

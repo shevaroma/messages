@@ -11,8 +11,7 @@ const AUTH_TIMEOUT_MS = 5000;
 const RATE_LIMIT_REQUESTS = 20;
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
 
-// Recent request times per user. Kept in memory, so each server instance
-// limits separately; a shared store is needed to limit across instances.
+// In memory, so each server instance limits separately.
 const recentRequests = new Map<string, number[]>();
 
 const isRateLimited = (uid: string) => {
@@ -31,8 +30,7 @@ const isRateLimited = (uid: string) => {
 };
 
 // Verifies a Firebase ID token through the Firebase Auth REST API, so no
-// service account is needed on the server. Returns the user's UID, or null if
-// the token is missing or invalid; throws if the token cannot be checked.
+// service account is needed on the server.
 const getSignedInUID = async (request: Request) => {
   const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
   if (!apiKey) throw new Error("NEXT_PUBLIC_FIREBASE_API_KEY is not set");
@@ -49,7 +47,6 @@ const getSignedInUID = async (request: Request) => {
       signal: AbortSignal.timeout(AUTH_TIMEOUT_MS),
     },
   );
-  // Invalid and expired tokens are rejected with 400.
   if (response.status === 400) return null;
   if (!response.ok) {
     throw new Error(`Token lookup failed with status ${response.status}`);

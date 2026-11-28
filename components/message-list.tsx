@@ -69,8 +69,7 @@ const MessageList = ({
       ) {
         isAtBottom.current = true;
       } else if (element.scrollTop < previousScrollTop) {
-        // Only scrolling up leaves the bottom, so the intermediate positions
-        // of a smooth scroll to the bottom keep following new messages.
+        // Only scrolling up leaves the bottom, so smooth scrolls down don't.
         isAtBottom.current = false;
       }
       previousScrollTop = element.scrollTop;

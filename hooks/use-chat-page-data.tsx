@@ -45,8 +45,7 @@ const useChatPageData = (chatID: string) => {
     chatID,
     "messages",
   ).withConverter(messageConverter);
-  // Load only the latest messages; older ones are loaded on request. One extra
-  // message is fetched to tell whether there are older ones.
+  // Load only the latest messages, plus one to tell whether there are more.
   const [latestMessages, , messagesError] = useCollectionData(
     user != null
       ? query(
@@ -78,7 +77,6 @@ const useChatPageData = (chatID: string) => {
     chatError !== undefined ||
     messagesError !== undefined ||
     (!chatLoading && chat === undefined) ||
-    // A malformed chat, e.g. with no other member, cannot be shown.
     recipientIndex === -1
   ) {
     return { status: "not-found" } as const;

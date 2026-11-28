@@ -3,7 +3,7 @@ import { getApp, getApps, initializeApp } from "@firebase/app";
 import { getFirestore } from "@firebase/firestore";
 import { getStorage } from "@firebase/storage";
 
-// Reuse the app when the module is evaluated again, e.g. during hot reloads.
+// Reuse the app across hot reloads.
 const app =
   getApps().length > 0
     ? getApp()

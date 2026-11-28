@@ -30,8 +30,7 @@ const Bubble = ({
   const ref = useRef<HTMLDivElement>(null);
   const isOnScreen = useOnScreen(ref);
   const isPageVisible = usePageVisible();
-  // onRead changes on every render, so mark the message read only once
-  // instead of on every render until Firestore reflects it.
+  // onRead changes on every render, so call it only once.
   const markedRead = useRef(false);
   useEffect(() => {
     if (markedRead.current) return;
@@ -97,7 +96,6 @@ const Bubble = ({
                 {message.fileName}
               </a>
             ) : (
-              // Files with a missing or foreign URL are shown without a link.
               <div className="flex items-center gap-2 px-3 py-3">
                 <File className="size-5" />
                 {message.fileName}

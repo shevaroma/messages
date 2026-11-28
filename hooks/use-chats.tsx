@@ -19,7 +19,7 @@ const useChats = (user: User | null | undefined) => {
     const recipientDisplayName = chat.memberDisplayNames[recipientIndex];
     const recipientPhotoURL = chat.memberPhotoURLs[recipientIndex];
     const recipientEmail = chat.memberEmails[recipientIndex];
-    // Skip malformed chats, e.g. with no other member, instead of crashing.
+    // Skip malformed chats without another member.
     if (
       recipientDisplayName === undefined ||
       recipientPhotoURL === undefined ||

@@ -8,9 +8,7 @@ service firebase.storage {
     }
 
     match /files/{chatID}/{fileName} {
-      // Applies to SDK reads only. The download URLs stored in messages carry a
-      // token that grants access to anyone holding the URL, which is also what
-      // lets forwarded files open in other chats.
+      // SDK reads only: stored download URLs carry a token that bypasses this.
       allow read: if isChatMember(chatID);
       allow create: if isChatMember(chatID)
         && request.resource.size < 25 * 1024 * 1024
