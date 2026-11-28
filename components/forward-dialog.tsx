@@ -22,7 +22,7 @@ const ForwardDialog = ({
   onForward: (chatID: string) => void;
 }) => {
   // Listen to the chats only while the dialog is open.
-  const chats = useChats(open ? user : null);
+  const { chats } = useChats(open ? user : null);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="p-0 gap-0">

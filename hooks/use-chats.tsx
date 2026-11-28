@@ -5,7 +5,7 @@ import { chatConverter } from "@/lib/chat";
 import { User } from "@firebase/auth";
 
 const useChats = (user: User | null | undefined) => {
-  const [chats] = useCollectionData(
+  const [chats, , error] = useCollectionData(
     user != null
       ? query(
           collection(firebase.firestore, "chats").withConverter(chatConverter),
@@ -13,24 +13,29 @@ const useChats = (user: User | null | undefined) => {
         )
       : null,
   );
-  if (user == null) return undefined;
-  return chats?.flatMap((chat) => {
-    const recipientIndex = chat.memberUIDs.findIndex((uid) => uid != user.uid);
-    const recipientDisplayName = chat.memberDisplayNames[recipientIndex];
-    const recipientPhotoURL = chat.memberPhotoURLs[recipientIndex];
-    const recipientEmail = chat.memberEmails[recipientIndex];
-    // Skip malformed chats without another member.
-    if (
-      recipientDisplayName === undefined ||
-      recipientPhotoURL === undefined ||
-      recipientEmail === undefined
-    ) {
-      return [];
-    }
-    return [
-      { ...chat, recipientDisplayName, recipientPhotoURL, recipientEmail },
-    ];
-  });
+  if (user == null) return { chats: undefined, error: undefined };
+  return {
+    error,
+    chats: chats?.flatMap((chat) => {
+      const recipientIndex = chat.memberUIDs.findIndex(
+        (uid) => uid != user.uid,
+      );
+      const recipientDisplayName = chat.memberDisplayNames[recipientIndex];
+      const recipientPhotoURL = chat.memberPhotoURLs[recipientIndex];
+      const recipientEmail = chat.memberEmails[recipientIndex];
+      // Skip malformed chats without another member.
+      if (
+        recipientDisplayName === undefined ||
+        recipientPhotoURL === undefined ||
+        recipientEmail === undefined
+      ) {
+        return [];
+      }
+      return [
+        { ...chat, recipientDisplayName, recipientPhotoURL, recipientEmail },
+      ];
+    }),
+  };
 };
 
 export default useChats;

@@ -27,11 +27,12 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import useChats from "@/hooks/use-chats";
 import { Button } from "@/components/ui/button";
-import { SquarePen } from "lucide-react";
+import { CircleAlert, SquarePen } from "lucide-react";
 import NewChatDialog from "@/components/new-chat-dialog";
 import AvatarWithFallback from "@/components/avatar-with-fallback";
 import { addOrUpdateUser } from "@/lib/user";
 import { updateChats } from "@/lib/chat";
+import StatusMessage from "@/components/status-message";
 
 // Closes the mobile sidebar when a chat is opened.
 const ChatLink = forwardRef<HTMLAnchorElement, ComponentProps<typeof Link>>(
@@ -54,7 +55,7 @@ ChatLink.displayName = "ChatLink";
 const ChatLayout = ({ children }: { children: ReactNode }) => {
   const pathName = usePathname();
   const [user, loading] = useAuthState(firebase.auth);
-  const chats = useChats(user);
+  const { chats, error } = useChats(user);
   const [newChatDialogOpen, setNewChatDialogOpen] = useState(false);
   const router = useRouter();
   useEffect(() => {
@@ -66,6 +67,13 @@ const ChatLayout = ({ children }: { children: ReactNode }) => {
       router.replace("/sign-in");
     }
   }, [user, loading, router]);
+  if (error !== undefined) {
+    return (
+      <StatusMessage icon={<CircleAlert />} className="h-dvh">
+        Couldn&apos;t load chats
+      </StatusMessage>
+    );
+  }
   if (user == null || chats === undefined) return;
   return (
     <>

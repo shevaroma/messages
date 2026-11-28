@@ -17,6 +17,7 @@ import useSuggestions from "@/hooks/use-suggestions";
 import { MessageSquare, MessageSquareOff } from "lucide-react";
 import MessageList from "@/components/message-list";
 import Header from "@/components/header";
+import StatusMessage from "@/components/status-message";
 
 const ChatPageContent = ({ chatID }: { chatID: string }) => {
   const data = useChatPageData(chatID);
@@ -43,10 +44,9 @@ const ChatPageContent = ({ chatID }: { chatID: string }) => {
     return (
       <div className="flex flex-col w-full">
         <Header />
-        <div className="flex flex-grow flex-col gap-2 w-full items-center justify-center text-sm text-muted-foreground">
-          <MessageSquareOff />
+        <StatusMessage icon={<MessageSquareOff />}>
           Chat not found
-        </div>
+        </StatusMessage>
       </div>
     );
   }
@@ -92,10 +92,9 @@ const ChatPageContent = ({ chatID }: { chatID: string }) => {
             }}
           />
         ) : (
-          <div className="flex flex-grow flex-col gap-2 w-full items-center justify-center text-sm text-muted-foreground">
-            <MessageSquare />
+          <StatusMessage icon={<MessageSquare />}>
             No messages yet
-          </div>
+          </StatusMessage>
         )}
         <MessageForm
           message={message}
