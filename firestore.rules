@@ -68,6 +68,10 @@ service cloud.firestore {
         && chat.memberPhotoURLs[recipientIndex(chat)] == recipient.photoURL;
     }
 
+    function isContent(content) {
+      return content is string && content.size() > 0;
+    }
+
     match /users/{userID} {
       // Any signed-in user may look others up by email to start a chat.
       allow read: if signedIn();
@@ -109,14 +113,22 @@ service cloud.firestore {
 
       match /messages/{messageID} {
         allow read: if isChatMember(chatID);
+        // A message has text, a file or both; a file has a name and a URL.
         allow create: if isChatMember(chatID)
+          && request.resource.data.keys().hasOnly(['sender', 'timestamp', 'read', 'edited', 'forwarded', 'content', 'fileName', 'fileDownloadURL'])
+          && request.resource.data.keys().hasAll(['sender', 'timestamp', 'read', 'edited', 'forwarded'])
           && request.resource.data.sender == request.auth.uid
           && request.resource.data.timestamp == request.time
           && request.resource.data.read == false
           && request.resource.data.edited == false
-          && !('reaction' in request.resource.data)
-          && (!('fileDownloadURL' in request.resource.data)
-            || isFileDownloadURL(request.resource.data.fileDownloadURL));
+          && request.resource.data.forwarded is bool
+          && (!('content' in request.resource.data) || isContent(request.resource.data.content))
+          && ('fileName' in request.resource.data) == ('fileDownloadURL' in request.resource.data)
+          && (!('fileName' in request.resource.data)
+            || (request.resource.data.fileName is string
+              && request.resource.data.fileName.size() > 0
+              && isFileDownloadURL(request.resource.data.fileDownloadURL)))
+          && ('content' in request.resource.data || 'fileName' in request.resource.data);
         // The sender may edit the content; the recipient may mark it read and react.
         allow update: if isChatMember(chatID) && (
           (resource.data.sender == request.auth.uid && changesOnly(['content', 'edited']))
