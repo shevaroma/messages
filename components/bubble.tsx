@@ -28,17 +28,18 @@ const Bubble = ({
   children: ReactNode;
 }) => {
   const ref = useRef<HTMLDivElement>(null);
-  const isOnScreen = useOnScreen(ref);
-  const isPageVisible = usePageVisible();
+  const unread = !sent && !message.read;
+  const isOnScreen = useOnScreen(ref, unread);
+  const isPageVisible = usePageVisible(unread);
   // onRead changes on every render, so call it only once.
   const markedRead = useRef(false);
   useEffect(() => {
     if (markedRead.current) return;
-    if (isOnScreen && isPageVisible && !sent && !message.read) {
+    if (isOnScreen && isPageVisible && unread) {
       markedRead.current = true;
       onRead();
     }
-  }, [isOnScreen, isPageVisible, sent, message.read, onRead]);
+  }, [isOnScreen, isPageVisible, unread, onRead]);
   const date = message.timestamp?.toDate() ?? new Date();
   const dateString = date.toLocaleString("en-US", {
     day: "numeric",

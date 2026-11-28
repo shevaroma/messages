@@ -5,10 +5,12 @@ const subscribe = (onChange: () => void) => {
   return () => document.removeEventListener("visibilitychange", onChange);
 };
 
-const usePageVisible = () =>
+const subscribeNever = () => () => {};
+
+const usePageVisible = (enabled = true) =>
   useSyncExternalStore(
-    subscribe,
-    () => document.visibilityState === "visible",
+    enabled ? subscribe : subscribeNever,
+    () => enabled && document.visibilityState === "visible",
     () => false,
   );
 
