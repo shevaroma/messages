@@ -36,13 +36,7 @@ const ChatPageHeader = ({
             <Palette />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent
-          collisionPadding={{
-            right: parseFloat(
-              getComputedStyle(document.documentElement).fontSize,
-            ),
-          }}
-        >
+        <DropdownMenuContent collisionPadding={{ right: 16 }}>
           <DropdownMenuLabel>Theme</DropdownMenuLabel>
           {Object.keys(themes).map((key) => (
             <DropdownMenuCheckboxItem
